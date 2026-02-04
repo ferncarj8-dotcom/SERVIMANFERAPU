@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SERVIMANFER - Sistema Integral  (Patched + Volquetes)</title>
+<style>
+        /* =========================================
+            ESTILOS GENERALES Y ESTRUCTURA
+            ========================================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; font-weight: 700; }
+        .header p { font-size: 1.2em; opacity: 0.9; }
+
+        /* =========================================
+            NAVEGACIÓN (TABS)
+            ========================================= */
+        .nav-tabs { display: flex; background: #f8f9fa; border-bottom: 2px solid #dee2e6; padding: 0; list-style: none; }
+        .nav-tabs li { flex: 1; }
+        .nav-tab {
+            width: 100%;
+            padding: 15px 20px; background: #f8f9fa; border: none;
+            cursor: pointer; font-size: 16px; font-weight: 600; color: #495057;
+            transition: all 0.3s ease; position: relative;
+        }
+        .nav-tab:hover { background: #e9ecef; color: #2c3e50; }
+        .nav-tab.active { background: white; color: #3498db; border-bottom: 3px solid #3498db; }
+        .tab-content { display: none; padding: 30px; min-height: 600px; }
+        .tab-content.active { display: block; }
+
+        /* =========================================
+            COMPONENTES UI
+            ========================================= */
+        .section {
+            background: #f8f9fa; padding: 25px; border-radius: 10px;
+            margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .section h3 {
+            color: #2c3e50; margin-bottom: 20px; font-size: 1.4em;
+            border-bottom: 2px solid #3498db; padding-bottom: 10px;
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; }
+        .form-control {
+            width: 100%; padding: 12px; border: 2px solid #dee2e6; border-radius: 8px;
+            font-size: 14px; transition: border-color 0.3s ease;
+        }
+        .form-control:focus { outline: none; border-color: #3498db; box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1); }
+        
+        /* Botones */
+        .btn {
+            padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer;
+            font-size: 14px; font-weight: 600; transition: all 0.3s ease;
+            margin-right: 10px; margin-bottom: 10px;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: #3498db; color: white; }
+        .btn-primary:hover { background: #2980b9; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-success:hover { background: #229954; }
+        .btn-warning { background: #f39c12; color: white; }
+        .btn-warning:hover { background: #e67e22; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-outline {
+            background: white; color: #007bff; border: 1px solid #007bff;
+            padding: 6px 12px; border-radius: 4px; font-size: 0.9em;
+        }
+        .btn-outline:hover { background: #007bff; color: white; }
+
+        /* Tablas */
+        .data-table {
+            width: 100%; border-collapse: collapse; background: white;
+            border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .data-table caption { padding: 10px; font-size: 1.1em; font-weight: 600; text-align: left; color: #2c3e50; }
+        .data-table th { background: #3498db; color: white; padding: 15px; text-align: left; font-weight: 600; }
+        .data-table td { padding: 12px 15px; border-bottom: 1px solid #dee2e6; }
+        .data-table tr:hover { background: #f0f8ff !important; }
+        .data-table tbody tr { transition: background-color 0.2s ease; }
+        
+        /* Estilo para filas rotas (sin DB) */
+        .broken-row { background-color: #f8d7da !important; color: #721c24; }
+        .broken-row:hover { background-color: #f1b0b7 !important; }
+
+        /* Grillas y Layouts */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+        
+        /* Paneles y Alertas */
+        .calculation-panel {
+            background: #fff3cd; border: 2px solid #ffc107; border-radius: 8px;
+            padding: 20px; margin: 20px 0;
+        }
+        .calculation-panel h4 { color: #856404; margin-bottom: 15px; }
+        .calculation-step {
+            margin: 10px 0; padding: 8px; background: white;
+            border-radius: 4px; border-left: 4px solid #ffc107;
+        }
+        .alert { padding: 15px; border-radius: 8px; margin: 15px 0; }
+        .alert-success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .alert-warning { background: #fff3cd; border: 1px solid #ffeaa7; color: #856404; }
+        .alert-danger { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .summary-card {
+            background: white; padding: 20px; border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px;
+        }
+        .price-display { font-size: 2em; font-weight: bold; color: #27ae60; text-align: center; margin: 20px 0; }
+        
+        /* Utilitarios de Margen */
+        .mt-20 { margin-top: 20px; }
+        .mt-10 { margin-top: 10px; }
+        .mb-20 { margin-bottom: 20px; }
+
+        /* Modales */
+        .modal {
+            display: none; /* Mantener el display:none por defecto */
+            position: fixed; z-index: 1000; left: 0; top: 0;
+            width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: white; margin: 5% auto; padding: 30px; border-radius: 10px;
+            width: 80%; max-width: 800px; max-height: 80vh; overflow-y: auto;
+        }
+        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close:hover { color: #000; }
+
+        /* Buscadores y Selectores */
+        .search-box {
+            width: 100%; padding: 12px; margin-bottom: 20px;
+            border: 2px solid #dee2e6; border-radius: 8px; font-size: 16px;
+        }
+        .item-selector {
+            max-height: 300px; overflow-y: auto; border: 1px solid #dee2e6;
+            border-radius: 8px; background: white;
+        }
+        .item-option {
+            padding: 12px; border-bottom: 1px solid #eee; cursor: pointer; transition: background 0.2s;
+        }
+        .item-option:hover { background: #f8f9fa; }
+        .item-option.selected { background: #e3f2fd; border-left: 4px solid #3498db; }
+
+        /* Utilidades */
+        .cache-indicator {
+            position: fixed; top: 20px; right: 20px; background: #28a745; color: white;
+            padding: 6px 10px; border-radius: 15px; font-size: 0.8em; z-index: 1001;
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .cache-indicator.show { opacity: 1; }
+        .hidden { display: none !important; }
+
+        /* Estilos de Impresión */
+        @media print {
+            body { background: white; padding: 0; }
+            .nav-tabs, .section button, .modal, .cache-indicator, #insumos-container, #constructor, #base-datos, #configuracion, #carrito { display: none !important; }
+            .tab-content { display: block !important; padding: 0; }
+            .container { box-shadow: none; max-width: 100%; }
+            .header { background: white; color: black; padding: 10px; border-bottom: 2px solid black; }
+            .header h1 { font-size: 1.8em; }
+            .header p { color: black; }
+            .section { box-shadow: none; border: 1px solid #eee; break-inside: avoid; }
+        }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .nav-tabs { flex-direction: column; }
+            .modal-content { width: 95%; margin: 10% auto; }
+        }
+    </style>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div id="cache-indicator" class="cache-indicator">🚀 Sistema Optimizado v6.1</div>
+    
+    <div class="container">
+        <header class="header">
+            <h1>SERVIMANFER</h1>
+            <p>Sistema Integral de Análisis de Precios Unitarios</p>
+        </header>
+
+        <ul class="nav-tabs" role="tablist">
+            <li><button id="tab-presupuesto-btn" class="nav-tab active" onclick="showTab('presupuesto')" role="tab" aria-selected="true" aria-controls="presupuesto">📋 Presupuesto</button></li>
+            <li><button id="tab-constructor-btn" class="nav-tab" onclick="showTab('constructor')" role="tab" aria-selected="false" aria-controls="constructor">🔧 Constructor APU</button></li>
+            <li><button id="tab-base-datos-btn" class="nav-tab" onclick="showTab('base-datos')" role="tab" aria-selected="false" aria-controls="base-datos">📊 Base de Datos</button></li>
+            <li><button id="tab-carrito-btn" class="nav-tab" onclick="showTab('carrito')" role="tab" aria-selected="false" aria-controls="carrito">🛒 Carrito Materiales</button></li>
+            <li><button id="tab-configuracion-btn" class="nav-tab" onclick="showTab('configuracion')" role="tab" aria-selected="false" aria-controls="configuracion">⚙️ Configuración</button></li>
+        </ul>
+        
+        <main>
+            <div id="presupuesto" class="tab-content active" role="tabpanel" aria-labelledby="tab-presupuesto-btn">
+                <section class="section">
+                    <h3>📋 Nuevo Presupuesto</h3>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="cliente">Cliente:</label>
+                            <input type="text" class="form-control" id="cliente" placeholder="Nombre del cliente" onchange="guardarCabecera()">
+                        </div>
+                        <div class="form-group">
+                            <label for="obra">Obra:</label>
+                            <input type="text" class="form-control" id="obra" placeholder="Descripción de la obra" onchange="guardarCabecera()">
+                        </div>
+                    </div>
+                    <div class="grid-3">
+                        <div class="form-group">
+                            <label for="fecha">Fecha:</label>
+                            <input type="date" class="form-control" id="fecha" onchange="guardarCabecera()">
+                        </div>
+                        <div class="form-group">
+                            <label for="presupuesto-num">Presupuesto N°:</label>
+                            <input type="text" class="form-control" id="presupuesto-num" placeholder="2024-001" onchange="guardarCabecera()">
+                        </div>
+                        <div class="form-group">
+                            <label for="validez">Validez (días):</label>
+                            <input type="number" class="form-control" id="validez" value="30" onchange="guardarCabecera()">
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h3>📋 Actividades del Presupuesto (Cotización Temporal)</h3>
+                    
+                    <div class="alert alert-warning mt-10" style="display:flex; align-items:center; gap:12px;">
+                        <input type="checkbox" id="presupuesto-sin-materiales" 
+                               style="width:20px; height:20px;" 
+                               onchange="togglePresupuestoSinMateriales()">
+                        <div>
+                            <strong>Cliente provee materiales (Sin materiales)</strong><br>
+                            <small>El presupuesto excluye materiales del cálculo. El carrito puede seguir generándose como lista de compra.</small>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="agregarActividad()">➕ Agregar Actividad</button>
+                    <button class="btn btn-success" onclick="renderizarPresupuestoGuardado()">💰 Recalcular Totales</button>
+                    <button class="btn btn-primary" onclick="mostrarPlazoCalculado()">⏱️ Ver Plazo</button>
+                    <button class="btn btn-warning" onclick="exportarPresupuestoPDF()">📝 PDF</button>
+                    <button class="btn btn-warning" onclick="exportarPresupuestoExcel()">📊 Excel</button>
+                    <button class="btn btn-primary" onclick="imprimirPresupuesto()">🖨️ Imprimir</button>
+                    
+                    <table class="data-table" id="tabla-presupuesto">
+                        <caption>Listado de Actividades Incluidas en el Presupuesto</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Item</th>
+                                <th scope="col">Código APU</th>
+                                <th scope="col">Descripción</th>
+                                <th scope="col">Unidad</th>
+                                <th scope="col">Cantidad</th>
+                                <th scope="col">Precio Unit. (Vivo)</th>
+                                <th scope="col">Subtotal</th>
+                                <th scope="col">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="presupuesto-body"></tbody>
+                    </table>
+
+                    <div class="summary-card">
+                        <h4>💰 Resumen del Presupuesto</h4>
+                        <div class="grid-3">
+                            <div>
+                                <strong>Subtotal Ítems:</strong><br>
+                                <span id="subtotal-items-display">$0.00</span>
+                            </div>
+                            <div>
+                                <strong>Subtotal General (Base):</strong><br>
+                                <span id="subtotal-display">$0.00</span>
+                            </div>
+                            <div>
+                                <strong>IVA (<span id="iva-porcentaje-display">21</span>%):</strong><br>
+                                <span id="iva-display">$0.00</span>
+                            </div>
+                            <div>
+                                <strong>TOTAL:</strong><br>
+                                <div class="price-display" id="total-display">$0.00</div>
+                            </div>
+                        </div>
+
+                        <div id="globales-resumen" class="alert alert-warning mt-20 hidden">
+                            <strong>🚛 Servicios Globales incluidos:</strong>
+                            <div class="grid-2 mt-10">
+                                <div>
+                                    <strong>Total Globales:</strong><br>
+                                    <span id="globales-total-display">$0.00</span>
+                                </div>
+                                <div>
+                                    <strong>Detalle:</strong>
+                                    <div id="globales-detalle-display" style="margin-top:6px; font-size:0.95em;"></div>
+                                </div>
+                            </div>
+                            <small style="display:block; margin-top:8px;">
+                                Nota: Los globales se cobran 1 vez por presupuesto (o por ítem según regla), por eso no forman parte del precio unitario.
+                            </small>
+                        </div>
+
+                        <div class="alert alert-success mt-20"> 
+                            <strong>⏱️ Plazo estimado: <span id="plazo-display">-</span></strong>
+                            <small style="display:block; margin-top:5px;">Calculado automáticamente según rendimientos</small>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div id="constructor" class="tab-content" role="tabpanel" aria-labelledby="tab-constructor-btn">
+                <section class="section">
+                    <h3>🔧 Constructor de APU</h3>
+                    <div class="grid-3">
+                        <div class="form-group">
+                            <label for="apu-categoria-select">Categoría (Genera Prefijo):</label>
+                            <select class="form-control" id="apu-categoria-select" onchange="actualizarCodigoPorCategoria()">
+                                <option value="">Seleccionar...</option>
+                                <option value="PRE">Trabajos Preliminares</option>
+                                <option value="DEM">Demoliciones</option>
+                                <option value="MOV">Movimiento de Suelos</option>
+                                <option value="EST">Estructuras y Mampostería</option>
+                                <option value="IMP">Impermeabilización/Cubiertas</option>
+                                <option value="REV">Revoques y Revestimientos</option>
+                                <option value="PIS">Pisos y Solados</option>
+                                <option value="CAR">Carpintería y Cerramientos</option>
+                                <option value="ELE">Instalación Eléctrica</option>
+                                <option value="PLO">Instalaciones Sanitarias</option>
+                                <option value="PIN">Pintura y Acabados</option>
+                                <option value="ACC">Accesorios y Equipamiento Fijo</option>
+                                <option value="SER">Servicios Generales</option>
+                                <option value="GEN">General</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="apu-codigo">Código del APU:</label>
+                            <input type="text" class="form-control" id="apu-codigo" placeholder="Ej: ALB-001">
+                        </div>
+                        <div class="form-group">
+                            <label for="apu-unidad">Unidad:</label>
+                            <select class="form-control" id="apu-unidad">
+                                <option value="m2">m² - Metro cuadrado</option>
+                                <option value="m3">m³ - Metro cúbico</option>
+                                <option value="ml">ml - Metro lineal</option>
+                                <option value="un">un - Unidad</option>
+                                <option value="kg">kg - Kilogramo</option>
+                                <option value="lt">lt - Litro</option>
+                                <option value="gl">gl - Global</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="apu-descripcion">Descripción:</label>
+                            <input type="text" class="form-control" id="apu-descripcion" placeholder="Descripción de la actividad">
+                        </div>
+                        <div class="form-group">
+                            <label for="apu-rendimiento">Rendimiento (und/día):</label>
+                            <input type="number" class="form-control" id="apu-rendimiento" step="0.01" placeholder="10.5" min="0.01">
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="background: #eef; padding: 15px; border-radius: 8px;">
+                        <input type="checkbox" id="apu-es-subcontrato" onchange="toggleSubcontratoView()" style="width: 20px; height: 20px; margin-right: 10px; display: inline-block; vertical-align: middle;">
+                        <label for="apu-es-subcontrato" style="display: inline-block; align-items: center; font-size: 1.1em; color: #34495e; margin-bottom: 0; cursor: pointer;">
+                            Subcontrato
+                        </label>
+                        <small style="display:block; margin-top:5px; color:#555;">Si es Subcontrato, no se consideran los insumos internos ni el rendimiento.</small>
+                    </div>
+
+                    <div id="subcontrato-fields" class="hidden" style="background: #fdfaf6; border: 2px solid #f39c12; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                        <h4>💼 Detalles del Subcontrato</h4>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label for="apu-costo-neto">Costo Neto ($):</label>
+                                <input type="number" class="form-control" id="apu-costo-neto" placeholder="Costo del subcontratista" value="0" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="apu-markup">Markup de Gestión (%):</label>
+                                <input type="number" class="form-control" id="apu-markup" placeholder="Tu % de gestión" value="15" step="0.1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-20" style="text-align: left;">
+                        <button class="btn btn-success" onclick="calcularAPU()">💰 Calcular APU</button>
+                        <button class="btn btn-warning" onclick="guardarAPU()">💾 Guardar APU</button>
+                        <button class="btn btn-danger" onclick="confirmarLimpiezaConstructor()">❌ Limpiar</button>
+                    </div>
+
+                    <div id="insumos-container">
+                        <button class="btn btn-primary" onclick="mostrarSelectorMateriales()">📦 Agregar Materiales</button>
+                        <button class="btn btn-primary" onclick="mostrarSelectorManoObra()">👷 Agregar Mano de Obra</button>
+                        <button class="btn btn-primary" onclick="mostrarSelectorEquipos()">🛠️ Agregar Equipos</button>
+                        <button class="btn btn-primary" onclick="mostrarSelectorServicios()">🚛 Agregar Servicio/Alquiler</button>
+                        <button class="btn btn-primary" onclick="mostrarSelectorKits()">🧰 Agregar Kit (Equipos)</button>
+                        <button class="btn btn-warning" onclick="configurarVolquetesUI()">🏗️ Calc. Demolición/Volquetes</button> <div id="apu-materiales" class="mt-20">
+                            <h4>📦 Materiales Seleccionados</h4>
+                            <table class="data-table">
+                                <caption>Insumos de Materiales para el APU</caption>
+                                <thead><tr><th scope="col">Material</th><th scope="col">Unidad</th><th scope="col">Cantidad</th><th scope="col">Precio</th><th scope="col">Desperdicio %</th><th scope="col">Subtotal</th><th scope="col">Acción</th></tr></thead>
+                                <tbody id="apu-materiales-body"></tbody>
+                            </table>
+                        </div>
+                        <div id="apu-mano-obra" class="mt-20">
+                            <h4>👷 Mano de Obra Seleccionada (Costo/Día sin Cargas)</h4>
+                            <table class="data-table">
+                                <caption>Insumos de Mano de Obra para el APU</caption>
+                                <thead><tr><th scope="col">Categoría</th><th scope="col">Unidad</th><th scope="col">Cantidad</th><th scope="col">Costo/día</th><th scope="col">Subtotal (con Cargas)</th><th scope="col">Acción</th></tr></thead>
+                                <tbody id="apu-mano-obra-body"></tbody>
+                            </table>
+                        </div>
+                        <div id="apu-equipos" class="mt-20">
+                            <h4>🛠️ Equipos Seleccionados</h4>
+                            <table class="data-table">
+                                <caption>Insumos de Equipos y Herramientas para el APU</caption>
+                                <thead><tr><th scope="col">Equipo</th><th scope="col">Unidad</th><th scope="col">Costo/día</th><th scope="col">Tiempo uso</th><th scope="col">Subtotal</th><th scope="col">Acción</th></tr></thead>
+                                <tbody id="apu-equipos-body"></tbody>
+                            </table>
+                        </div>
+                        <div id="apu-servicios" class="mt-20">
+                            <h4>🚛 Servicios y Alquileres</h4>
+                            <table class="data-table">
+                                <caption>Insumos de Servicios y Alquileres para el APU</caption>
+                                <thead><tr><th scope="col">Servicio</th><th scope="col">Modo</th><th scope="col">Unidad</th><th scope="col">Cantidad</th><th scope="col">Precio Unit.</th><th scope="col">Subtotal APU</th><th scope="col">Acción</th></tr></thead>
+                                <tbody id="apu-servicios-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="calculation-panel" id="calculo-apu">
+                        <h4>🧮 Cálculo del APU</h4>
+                        <div id="calculo-detalle">
+                            <p>Agregá insumos y presioná "Calcular APU"</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div id="base-datos" class="tab-content" role="tabpanel" aria-labelledby="tab-base-datos-btn">
+                <section class="section">
+                    <h3>📊 Gestión de Base de Datos</h3>
+                    
+                    <div class="mb-20">
+                        <h4 style="color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 5px; margin-bottom: 10px;">✏️ Edición</h4>
+                        <div class="grid-3">
+                            <button class="btn btn-primary" onclick="mostrarEditor('materiales')">📦 Editar Materiales</button>
+                            <button class="btn btn-primary" onclick="mostrarEditor('mano_obra')">👷 Editar Mano de Obra</button>
+                            <button class="btn btn-primary" onclick="mostrarEditor('equipos')">🛠️ Editar Equipos</button>
+                        </div>
+                        <div class="grid-3 mt-10">
+                            <button class="btn btn-primary" onclick="mostrarEditor('servicios')">🚛 Editar Servicios y Alquileres</button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-20">
+                        <h4 style="color: #2c3e50; border-bottom: 2px solid #27ae60; padding-bottom: 5px; margin-bottom: 10px;">📄 Importación Excel</h4>
+                        <div class="grid-3">
+                            <button class="btn btn-success" onclick="document.getElementById('file-materiales').click()">📦 Importar Materiales</button>
+                            <button class="btn btn-success" onclick="document.getElementById('file-mano-obra').click()">👷 Importar Mano de Obra</button>
+                            <button class="btn btn-success" onclick="document.getElementById('file-equipos').click()">🛠️ Importar Equipos</button>
+                        </div>
+                        <div class="grid-3 mt-10">
+                            <button class="btn btn-success" onclick="document.getElementById('file-servicios').click()">🚛 Importar Servicios</button>
+                        </div>
+                        <input type="file" id="file-materiales" accept=".xlsx,.xls" class="hidden" onchange="importarMaterialesExcel(event)">
+                        <input type="file" id="file-mano-obra" accept=".xlsx,.xls" class="hidden" onchange="importarManoObraExcel(event)">
+                        <input type="file" id="file-equipos" accept=".xlsx,.xls" class="hidden" onchange="importarEquiposExcel(event)">
+                        <input type="file" id="file-servicios" accept=".xlsx,.xls" class="hidden" onchange="importarServiciosExcel(event)">
+                    </div>
+                    
+                    <div class="mb-20">
+                        <h4 style="color: #2c3e50; border-bottom: 2px solid #f39c12; padding-bottom: 5px; margin-bottom: 10px;">💾 Respaldo y Portabilidad</h4>
+                        <div class="grid-3">
+                            <button class="btn btn-warning" onclick="exportarDatos()">📤 Exportar Respaldo (JSON)</button>
+                            <button class="btn btn-warning" onclick="document.getElementById('file-restore-json').click()">📥 Restaurar Respaldo (JSON)</button>
+                            <button class="btn btn-warning" onclick="descargarPlantillaExcel()">📥 Plantilla Excel</button>
+                        </div>
+                        <input type="file" id="file-restore-json" accept=".json" class="hidden" onchange="importarBackupJSON(event)">
+                    </div>
+                    
+                    <div class="mb-20">
+                        <h4 style="color: #2c3e50; border-bottom: 2px solid #9b59b6; padding-bottom: 5px; margin-bottom: 10px;">🛠️ Herramientas</h4>
+                        <div class="grid-3">
+                            <button class="btn btn-primary" onclick="mostrarEditor('kits')">🧰 Gestionar Kits</button>
+                            <button class="btn btn-success" onclick="mostrarEditor('apus')">📋 Ver APUs Guardados</button>
+                            <button class="btn btn-success" onclick="DataLayer.guardarManual()">💾 Guardar Manual</button>
+                        </div>
+                        <div class="grid-3 mt-10">
+                            <button class="btn btn-danger" onclick="resetearAValoresPorDefecto()">🔄 Resetear a Por Defecto</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section hidden" id="editor-section">
+                    <h3 id="editor-title">Editor</h3>
+                    <div id="editor-content"></div>
+                </section>
+            </div>
+
+            <div id="carrito" class="tab-content" role="tabpanel" aria-labelledby="tab-carrito-btn">
+                <section class="section">
+                    <h3>🛒 Carrito de Materiales</h3>
+                    <p>Lista consolidada de todos los materiales necesarios para el presupuesto actual</p>
+                    <button class="btn btn-primary" onclick="generarCarrito()">🔄 Actualizar Carrito</button>
+                    <button class="btn btn-success" onclick="exportarCarrito()">📤 Exportar Lista</button>
+                    
+                    <div class="summary-card">
+                        <h4>📊 Resumen del Carrito</h4>
+                        <div class="grid-3">
+                            <div><strong>Total Materiales:</strong><br><span id="carrito-items">0</span> items</div>
+                            <div><strong>Costo Total:</strong><br><span id="carrito-costo">$0.00</span></div>
+                            <div><strong>Estado:</strong><br><span id="carrito-estado">Sin generar</span></div>
+                        </div>
+                    </div>
+
+                    <table class="data-table" id="tabla-carrito">
+                        <caption>Lista Consolidada de Materiales Necesarios para la Obra</caption>
+                        <thead><tr><th scope="col">Material</th><th scope="col">Especificación</th><th scope="col">Unidad</th><th scope="col">Cantidad Total</th><th scope="col">Precio Unit.</th><th scope="col">Subtotal</th><th scope="col">Proveedor Sugerido</th></tr></thead>
+                        <tbody id="carrito-body"></tbody>
+                    </table>
+
+                    <div id="carrito-servicios" class="mt-20">
+                         <h3>🚛 Resumen de Servicios y Alquileres</h3>
+                        <table class="data-table" id="tabla-carrito-servicios">
+                            <caption>Lista Consolidada de Servicios y Alquileres</caption>
+                            <thead><tr><th scope="col">Servicio</th><th scope="col">Cantidad Necesaria</th><th scope="col">Unidades a Contratar</th><th scope="col">Precio Unitario</th><th scope="col">Subtotal</th></tr></thead>
+                            <tbody id="carrito-servicios-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div id="configuracion" class="tab-content" role="tabpanel" aria-labelledby="tab-configuracion-btn">
+                <div class="alert alert-success">
+                    <strong>💾 PERSISTENCIA ACTIVA</strong><br>
+                    <small>Todos los cambios se guardan automáticamente. Si cambias un valor aquí, se recalculará todo el sistema.</small>
+                </div>
+                <section class="section">
+                    <h3>⚙️ Configuración del Sistema</h3>
+                    <div class="grid-2">
+                        <div class="form-group"><label for="config-cargas-sociales">Cargas Sociales (%):</label><input type="number" class="form-control" id="config-cargas-sociales" value="5" step="0.1" onchange="guardarConfiguracion()"></div>
+                        <div class="form-group"><label for="config-utilidad">Utilidad (%):</label><input type="number" class="form-control" id="config-utilidad" value="20" step="0.1" onchange="guardarConfiguracion()"></div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group"><label for="config-iva">IVA (%):</label><input type="number" class="form-control" id="config-iva" value="21" step="0.1" onchange="guardarConfiguracion()"></div>
+                        <div class="form-group" style="opacity:0.8;">
+                            <label for="config-gastos-generales">Gastos Generales (Calculado %):</label>
+                            <input type="number" class="form-control" id="config-gastos-generales" value="16.5" step="0.1" disabled style="background-color: #e9ecef;">
+                            <small style="display:block; color:blue;">*Se actualiza automáticamente con la suma de los valores inferiores.*</small>
+                        </div>
+                    </div>
+
+                    <h4>💲 Gestión de Moneda</h4>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="config-tipo-cambio-usd">Tipo de Cambio Venta (ARS/USD):</label>
+                            <input type="number" class="form-control" id="config-tipo-cambio-usd" value="1000" step="0.01" onchange="guardarConfiguracion()">
+                            <small style="color:green">Al cambiar esto, se actualizan todos los materiales en USD.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="config-moneda-base">Moneda Base para Nuevos Insumos:</label>
+                            <select class="form-control" id="config-moneda-base" onchange="guardarConfiguracion()">
+                                <option value="USD" selected>USD (Dólar)</option>
+                                <option value="ARS">ARS (Pesos)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <h4>📊 Costos Indirectos Detallados</h4>
+                    <div class="grid-3">
+                        <div class="form-group"><label for="config-administracion">Administración (%):</label><input type="number" class="form-control" id="config-administracion" value="5" step="0.1" onchange="guardarConfiguracion()"></div>
+                        <div class="form-group"><label for="config-supervision">Supervisión (%):</label><input type="number" class="form-control" id="config-supervision" value="3" step="0.1" onchange="guardarConfiguracion()"></div>
+                        <div class="form-group"><label for="config-seguros">Seguros (%):</label><input type="number" class="form-control" id="config-seguros" value="2" step="0.1" onchange="guardarConfiguracion()"></div>
+                    </div>
+                    <div class="grid-3">
+                         <div class="form-group"><label for="config-impuestos-municipales">Impuestos Municipales (%):</label><input type="number" class="form-control" id="config-impuestos-municipales" value="1.5" step="0.1" onchange="guardarConfiguracion()"></div>
+                        <div class="form-group"><label for="config-gastos-financieros">Gastos Financieros (%):</label><input type="number" class="form-control" id="config-gastos-financieros" value="2" step="0.1" onchange="guardarConfiguracion()"></div>
+                        <div class="form-group"><label for="config-imprevistos">Imprevistos (%):</label><input type="number" class="form-control" id="config-imprevistos" value="3" step="0.1" onchange="guardarConfiguracion()"></div>
+                    </div>
+                    <div class="alert alert-success">
+                        <strong>TOTAL Costos Indirectos (CI): <span id="total-ci-display">16.5</span>%</strong>
+                    </div>
+
+                    <h4>🛠️ Parámetros de Equipos (CRF)</h4>
+                    <div class="grid-2">
+                        <div class="form-group"><label for="config-interes-mensual">Tasa de Interés Mensual (%):</label><input type="number" class="form-control" id="config-interes-mensual" value="3" step="0.1" onchange="guardarConfiguracion()"></div>
+                        <div class="form-group"><label for="config-valor-residual">Valor Residual (%):</label><input type="number" class="form-control" id="config-valor-residual" value="10" step="0.1" onchange="guardarConfiguracion()"></div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group"><label for="config-gastos-operativos">Gastos Operativos (%):</label><input type="number" class="form-control" id="config-gastos-operativos" value="5" step="0.1" onchange="guardarConfiguracion()"></div>
+                        <div class="form-group"><label for="config-dias-uso-mes">Días de Uso/Mes:</label><input type="number" class="form-control" id="config-dias-uso-mes" value="10" step="1" onchange="guardarConfiguracion()"></div>
+                    </div>
+                    
+                    <hr>
+                    <button class="btn btn-success" onclick="guardarConfiguracion()">💾 Guardar Configuración y Actualizar</button>
+                    <button class="btn btn-primary" onclick="actualizarTodoElSistema()">🔄 Forzar Actualización Masiva de APUs</button>
+                    <button class="btn btn-warning" onclick="resetearConfiguracion()">🔄 Restaurar Por Defecto</button>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-selector" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal()">&times;</span>
+            <h3 id="modal-title">Selector</h3>
+            <input type="text" class="search-box" id="search-items" placeholder="Buscar..." onkeyup="filtrerItems()">
+            <div class="item-selector" id="items-list"></div>
+            <button class="btn btn-primary" onclick="confirmarSeleccion()">✅ Confirmar Selección</button>
+        </div>
+    </div>
+
+    <div id="modal-editor" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-editor-title">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal()">&times;</span>
+            <h3 id="modal-editor-title">Editor</h3>
+            <div id="modal-editor-content"></div>
+        </div>
+    </div>
+
+    <div id="modal-insumo-editor" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-insumo-title">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal()">&times;</span>
+            <h3 id="modal-insumo-title">Editar Insumo</h3>
+            
+            <input type="hidden" id="insumo-id">
+            <input type="hidden" id="insumo-tipo">
+            
+            <div class="form-group">
+                <label for="insumo-nombre">Nombre:</label>
+                <input type="text" class="form-control" id="insumo-nombre" placeholder="Nombre del insumo">
+            </div>
+            
+            <div class="grid-3">
+                <div class="form-group">
+                    <label for="insumo-precio">Precio Base:</label>
+                    <input type="number" class="form-control" id="insumo-precio" value="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="insumo-moneda">Moneda:</label>
+                    <select class="form-control" id="insumo-moneda">
+                        <option value="USD">USD</option>
+                        <option value="ARS">ARS</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="insumo-unidad">Unidad:</label>
+                    <input type="text" class="form-control" id="insumo-unidad" value="un" placeholder="un, m2, kg, dia">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="insumo-categoria">Categoría (para APU):</label>
+                <input type="text" class="form-control" id="insumo-categoria" placeholder="Albañilería, Pintura, General...">
+            </div>
+            
+            <div id="insumo-campos-equipo" class="hidden" style="background:#eee; padding:10px; border-radius:5px;">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="insumo-vida-util">Vida Útil (Años):</label>
+                        <input type="number" class="form-control" id="insumo-vida-util" value="5">
+                        <small style="color: #666; display:block; margin-top:5px;">⚠️ Deja en 0 si el Precio Base es el costo diario.</small>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-success" id="btn-guardar-insumo" onclick="guardarInsumo()">💾 Guardar Insumo</button>
+        </div>
+    </div>
+
+    <div id="modal-kit-editor" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-kit-title">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal()">&times;</span>
+            <h3 id="modal-kit-title">Editor de Kits (Solo Equipos)</h3>
+            
+            <input type="hidden" id="kit-id">
+            
+            <div class="form-group">
+                <label for="kit-nombre">Nombre del Kit:</label>
+                <input type="text" class="form-control" id="kit-nombre" placeholder="Ej: Kit Herramientas Básicas">
+            </div>
+
+            <h4>Seleccionar Equipos para el Kit</h4>
+            <div class="item-selector" id="kit-lista-equipos" style="max-height: 300px; overflow-y: auto;">
+            </div>
+            
+            <button class="btn btn-success mt-20" onclick="guardarKit()">💾 Guardar Kit</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 0. CONFIGURACIÓN Y ESTADO GLOBAL
+        // ============================================================
+        const STORAGE_KEY = 'sistemaData_servimanfer_v6_final'; 
+        let sistemaData = {
+            materiales: [], mano_obra: [], equipos: [], servicios: [], kits: [], apus: [],
+            configuracion: {
+                cargas_sociales: 5, administracion: 5, supervision: 3, seguros: 2,
+                impuestos_municipales: 1.5, gastos_financieros: 2, imprevistos: 3,
+                costos_indirectos_total: 16.5,
+                utilidad: 20, iva: 21, interes_mensual: 3,
+                valor_residual: 10, gastos_operativos: 5, dias_uso_mes: 10, contador_apu: 1,
+                tipo_cambio_usd: 1000, moneda_base: 'USD'
+            },
+            presupuesto_actual: { cliente: "", obra: "", fecha: "", numero: "", validez: 30, items: [], sin_materiales: false }, 
+            apu_en_construccion: { materiales: [], mano_obra: [], equipos: [], servicios: [], costoNeto: 0, markup: 15, rendimiento: 0, precio_calculado: 0 },
+            carrito_materiales: [], carrito_servicios: []
+        };
+        
+        let apuEnConstruccion = sistemaData.apu_en_construccion;
+        let modalActual = "";
+        let windowCodigoAPUEditando = null; 
+
+        // ============================================================
+        // 1. UTILS Y HELPERS
+        // ============================================================
+        function parsearNumeroLocal(valor) {
+            if (typeof valor === 'number') return valor;
+            if (valor === null || valor === undefined) return 0;
+            let s = String(valor).trim();
+            if (s === '') return 0;
+            s = s.replace(/\s+/g, '');
+            const hasDot = s.includes('.');
+            const hasComma = s.includes(',');
+            if (hasDot && hasComma) { s = s.replace(/\./g, '').replace(',', '.'); return parseFloat(s) || 0; }
+            if (hasComma && !hasDot) { s = s.replace(',', '.'); return parseFloat(s) || 0; }
+            if (hasDot && !hasComma) {
+                const dots = (s.match(/\./g) || []).length;
+                if (dots >= 2) { s = s.replace(/\./g, ''); return parseFloat(s) || 0; }
+                if (/\.\d{3}$/.test(s)) { s = s.replace(/\./g, ''); return parseFloat(s) || 0; }
+                return parseFloat(s) || 0;
+            }
+            return parseFloat(s) || 0;
+        }
+
+        function normalizarTexto(s) {
+            return String(s ?? '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+        }
+        function normalizarUnidad(u) {
+            const x = normalizarTexto(u);
+            if (x === 'unidad' || x === 'unid' || x === 'u') return 'un';
+            if (x === 'm2' || x === 'm²' || x === 'm^2') return 'm2';
+            if (x === 'm3' || x === 'm³' || x === 'm^3') return 'm3';
+            if (x === 'ml' || x === 'metro lineal') return 'ml';
+            return x;
+        }
+        function makeInsumoKey(nombre, unidad, categoria) {
+            const n = normalizarTexto(nombre);
+            const u = normalizarUnidad(unidad || 'un');
+            const c = normalizarTexto(categoria || 'general');
+            return `${n}|${u}|${c}`;
+        }
+        function redondear(valor, decimales = 2) {
+            return Number(Math.round(valor + 'e' + decimales) + 'e-' + decimales);
+        }
+        function convertirAPesos(precioBase, moneda) {
+            const tipoDeCambio = DataLayer.getConfig().tipo_cambio_usd || 1000;
+            if (moneda === 'ARS' || !moneda) return precioBase;
+            if (moneda === 'USD') return precioBase * tipoDeCambio;
+            return precioBase;
+        }
+
+        // ============================================================
+        // 1.5 MÓDULO VOLQUETES (Cálculo de Escombros) - PATCH A
+        // ============================================================
+        function calcularCantidadVolquetes(params) {
+            const area_m2 = parsearNumeroLocal(params.area_m2);
+            const espesor_m = parsearNumeroLocal(params.espesor_m);
+            const factor = parsearNumeroLocal(params.factor_esponjamiento) || 1.3; // Default 30% esponjamiento
+            const capacidad = parsearNumeroLocal(params.capacidad_m3) || 6;
+
+            if (area_m2 <= 0 || espesor_m <= 0) return 0;
+
+            const volumen_solido = area_m2 * espesor_m;
+            const volumen_escombro = volumen_solido * factor;
+            
+            return Math.ceil(volumen_escombro / capacidad);
+        }
+
+        function upsertServicioCalculadoEnAPU(apu, servicioNombre, cantidadCalculada) {
+            if (!apu) return;
+            if (!apu.servicios) apu.servicios = [];
+            const nombreTarget = (servicioNombre || "").trim().toLowerCase();
+            let itemIndex = apu.servicios.findIndex(s => (s.nombre || "").trim().toLowerCase() === nombreTarget);
+            
+            if (cantidadCalculada <= 0) {
+                if (itemIndex >= 0) apu.servicios.splice(itemIndex, 1);
+                return;
+            }
+            
+            const catalogo = DataLayer.getInsumos('servicios') || [];
+            const servicioDB = catalogo.find(s => s.nombre.trim().toLowerCase() === nombreTarget);
+
+            if (!servicioDB) {
+                console.warn(`⚠️ Módulo Volquetes: No se encontró el servicio "${servicioNombre}" en la Base de Datos.`);
+                return;
+            }
+
+            const nuevoItem = {
+                id: servicioDB.id,
+                nombre: servicioDB.nombre,
+                unidad: servicioDB.unidad || 'un',
+                cantidad: cantidadCalculada,
+                precio: convertirAPesos(servicioDB.precio_base, servicioDB.moneda), 
+                modo: 'unitario',
+                es_calculado: true 
+            };
+
+            if (itemIndex >= 0) {
+                apu.servicios[itemIndex] = { ...apu.servicios[itemIndex], ...nuevoItem };
+            } else {
+                apu.servicios.push(nuevoItem);
+            }
+        }
+
+        // PATCH B
+        function aplicarVolquetesSiCorresponde(apu) {
+            if (!apu || !apu.volquetes_config) return;
+            const cfg = apu.volquetes_config;
+            if (!cfg.servicioNombre || !cfg.area_m2 || !cfg.espesor_m) return;
+
+            const cantidad = calcularCantidadVolquetes({
+                area_m2: cfg.area_m2,
+                espesor_m: cfg.espesor_m,
+                factor_esponjamiento: cfg.factor_esponjamiento,
+                capacidad_m3: cfg.capacidad_m3
+            });
+            upsertServicioCalculadoEnAPU(apu, cfg.servicioNombre, cantidad);
+        }
+
+        // ============================================================
+        // 2. DATA LAYER
+        // ============================================================
+        function guardarEnLocalStorage() {
+            try {
+                const dataToSave = JSON.parse(JSON.stringify(sistemaData));
+                if(dataToSave.presupuesto_actual) dataToSave.presupuesto_actual.items = sistemaData.presupuesto_actual.items; 
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+            } catch (e) {
+                console.error('❌ Error al guardar:', e);
+                if (e.name === 'QuotaExceededError') alert('⚠️ Almacenamiento lleno. Exportá tus datos.');
+            }
+        }
+        function cargarDesdeLocalStorage() {
+            try {
+                const datosGuardados = localStorage.getItem(STORAGE_KEY);
+                if (datosGuardados) {
+                    const datosParseados = JSON.parse(datosGuardados);
+                    if (datosParseados.materiales && datosParseados.configuracion) {
+                        Object.assign(sistemaData, datosParseados);
+                        if (!sistemaData.servicios) sistemaData.servicios = [];
+                        if (!sistemaData.carrito_servicios) sistemaData.carrito_servicios = [];
+                        if (!sistemaData.kits) sistemaData.kits = [];
+                        if (!sistemaData.presupuesto_actual) sistemaData.presupuesto_actual = { cliente: "", obra: "", fecha: "", numero: "", validez: 30, items: [], sin_materiales: false };
+                        if (!sistemaData.presupuesto_actual.items) sistemaData.presupuesto_actual.items = [];
+                        if (!sistemaData.apu_en_construccion) sistemaData.apu_en_construccion = { materiales: [], mano_obra: [], equipos: [], servicios: [], costoNeto: 0, markup: 15, rendimiento: 0, precio_calculado: 0 };
+                        apuEnConstruccion = sistemaData.apu_en_construccion; 
+                        sistemaData.apus.forEach(apu => { if (!apu.servicios) apu.servicios = []; });
+                        return true;
+                    }
+                }
+                return false;
+            } catch (e) { console.error('Error al cargar datos:', e); return false; }
+        }
+
+        const DataLayer = (() => {
+            function init() { cargarDesdeLocalStorage(); return sistemaData; }
+            function guardarManual() { guardarEnLocalStorage(); alert('✅ Guardado manual exitoso'); }
+            function getState() { return sistemaData; }
+            function getConfig() { return sistemaData.configuracion; }
+            function updateConfig(patch) {
+                const config = getConfig();
+                Object.keys(patch).forEach(key => { if(config.hasOwnProperty(key)) config[key] = patch[key]; });
+                guardarEnLocalStorage();
+                return config;
+            }
+            function getPresupuestoActual() { return sistemaData.presupuesto_actual; }
+            function setPresupuestoHeader(header) {
+                const p = getPresupuestoActual();
+                Object.assign(p, header);
+                guardarEnLocalStorage();
+                return p;
+            }
+            function setPresupuestoItems(items) {
+                const p = getPresupuestoActual();
+                p.items = items || [];
+                guardarEnLocalStorage();
+                return p;
+            }
+            function getInsumos(tipo) { if (!sistemaData[tipo]) sistemaData[tipo] = []; return sistemaData[tipo]; }
+            function getInsumoById(tipo, id) { return (sistemaData[tipo] || []).find(i => i.id === id); }
+            function upsertInsumo(tipo, insumo) {
+                const lista = getInsumos(tipo);
+                if (insumo.id == null) {
+                    const maxId = lista.reduce((max, item) => Math.max(max, item.id || 0), 0);
+                    insumo.id = Date.now() + maxId;
+                }
+                const idx = lista.findIndex(i => i.id === insumo.id);
+                if (idx >= 0) lista[idx] = insumo; else lista.push(insumo);
+                guardarEnLocalStorage();
+                return insumo;
+            }
+            function deleteInsumo(tipo, id) {
+                const apus = DataLayer.getAPUs();
+                const apusReferenciando = apus.filter(apu => (apu[tipo] || []).some(insumoRef => insumoRef.id === id));
+                if (apusReferenciando.length > 0) {
+                    const apuCodes = apusReferenciando.map(a => a.codigoAPU).join(', ');
+                    alert(`❌ ERROR DE INTEGRIDAD: No se puede eliminar el insumo (ID: ${id}).\nUsado en: ${apuCodes}`);
+                    return false; 
+                }
+                sistemaData[tipo] = getInsumos(tipo).filter(i => i.id !== id);
+                guardarEnLocalStorage();
+                return true; 
+            }
+            function getAPUs() { if (!sistemaData.apus) sistemaData.apus = []; return sistemaData.apus; }
+            function getAPUByCode(codigoAPU) { return getAPUs().find(a => a.codigoAPU === codigoAPU) || null; }
+            function saveAPU(apu) {
+                const apus = getAPUs();
+                const idx = apus.findIndex(a => a.codigoAPU === apu.codigoAPU);
+                if (idx >= 0) apus[idx] = apu; else apus.push(apu);
+                guardarEnLocalStorage();
+                return apu;
+            }
+            function deleteAPU(codigoAPU) {
+                sistemaData.apus = getAPUs().filter(a => a.codigoAPU !== codigoAPU);
+                guardarEnLocalStorage();
+            }
+            function setCarrito(materiales, servicios) {
+                sistemaData.carrito_materiales = materiales || [];
+                sistemaData.carrito_servicios = servicios || [];
+                guardarEnLocalStorage();
+            }
+            function getCarritoMateriales() { return sistemaData.carrito_materiales || []; }
+            function getCarritoServicios() { return sistemaData.carrito_servicios || []; }
+            function getExportPayload() { return sistemaData; }
+
+            return {
+                init, getState, guardarManual, getConfig, updateConfig,
+                getPresupuestoActual, setPresupuestoHeader, setPresupuestoItems,
+                getInsumos, getInsumoById, upsertInsumo, deleteInsumo, 
+                getAPUs, getAPUByCode, saveAPU, deleteAPU,
+                setCarrito, getCarritoMateriales, getCarritoServicios, getExportPayload
+            };
+        })();
+        DataLayer.init();
+
+        // ============================================================
+        // 3. LOGICA DE DOMINIO
+        // ============================================================
+        const DomainLogic = ((Data) => {
+            function calcularCostoDiarioCRF(equipo) {
+                const config = Data.getConfig();
+                if (!equipo.vida_util || parsearNumeroLocal(equipo.vida_util) <= 0) {
+                    return convertirAPesos(equipo.precio_base, equipo.moneda);
+                }
+                const tasaMensual = (config.interes_mensual || 3) / 100;
+                const valorResidual = (config.valor_residual || 10) / 100;
+                const gastosOp = (config.gastos_operativos || 5) / 100;
+                const diasUsoPorMes = config.dias_uso_mes || 10;
+                const precioBase = equipo.precio_base || equipo.costo_dia || equipo.precio || 0;
+                const moneda = equipo.moneda || 'USD';
+                const P = convertirAPesos(precioBase, moneda);
+                const vidaUtilAnios = equipo.vida_util || 5;
+                const n = vidaUtilAnios * 12;
+                const VR = P * valorResidual;
+                if (tasaMensual === 0) {
+                    const costoCapitalMensual = (P - VR) / n;
+                    const gastosOpMensuales = P * gastosOp;
+                    return (costoCapitalMensual + gastosOpMensuales) / diasUsoPorMes;
+                }
+                const CRF = (tasaMensual * Math.pow(1 + tasaMensual, n)) / (Math.pow(1 + tasaMensual, n) - 1);
+                const costoCapitalMensual = (P - VR) * CRF;
+                const gastosOpMensuales = P * gastosOp;
+                return (costoCapitalMensual + gastosOpMensuales) / diasUsoPorMes;
+            }
+
+            function calcularCostoAPU(apuModelo, sinMateriales = false) {
+                // PATCH C: Hook para Volquetes
+                if (typeof aplicarVolquetesSiCorresponde === 'function') {
+                    aplicarVolquetesSiCorresponde(apuModelo);
+                }
+                
+                const config = Data.getConfig();
+                const utilidadPorc = parsearNumeroLocal(config.utilidad) || 0;
+                const ciTotalPorc = (config.costos_indirectos_total !== undefined) ? parsearNumeroLocal(config.costos_indirectos_total) : 16.5;
+                const cargasSociales = (parsearNumeroLocal(config.cargas_sociales) || 0) / 100;
+                const rendimiento = parsearNumeroLocal(apuModelo.rendimiento) || 1;
+
+                if (!apuModelo.esSubcontrato && rendimiento <= 0) {
+                    return { costoDirecto: 0, precioFinal: 0, ci: 0, utilidad: 0, desglose: { materiales: 0, manoObra: 0, equipos: 0, servicios: 0 } };
+                }
+
+                if (apuModelo.esSubcontrato) {
+                    const costoNeto = redondear(parsearNumeroLocal(apuModelo.costoNeto) || 0, 2);
+                    const markup = parsearNumeroLocal(apuModelo.markup) || 0;
+                    const ganancia = redondear(costoNeto * (markup / 100), 2);
+                    const precioFinalSub = redondear(costoNeto + ganancia, 2);
+                    return { costoDirecto: costoNeto, precioFinal: precioFinalSub, ci: 0, utilidad: ganancia, desglose: { materiales: 0, manoObra: 0, equipos: 0, servicios: costoNeto } };
+                }
+
+                let costoMat = 0, costoMO = 0, costoEq = 0, costoServ = 0;
+                if (!sinMateriales) {
+                    (apuModelo.materiales || []).forEach(m => {
+                        const mat = Data.getInsumoById('materiales', m.id);
+                        const precio = mat ? convertirAPesos(parsearNumeroLocal(mat.precio_base) || 0, mat.moneda) : 0;
+                        const cant = parsearNumeroLocal(m.cantidad) || 0;
+                        const desp = parsearNumeroLocal(m.desperdicio) || 0;
+                        costoMat = redondear(costoMat + redondear(cant * precio * (1 + desp / 100), 2), 2);
+                    });
+                }
+                (apuModelo.mano_obra || []).forEach(m => {
+                    const mo = Data.getInsumoById('mano_obra', m.id);
+                    const costoBaseDia = mo ? convertirAPesos(parsearNumeroLocal(mo.precio_base) || 0, mo.moneda) : 0;
+                    const cant = parsearNumeroLocal(m.cantidad) || 0;
+                    const costoConCS = costoBaseDia * (1 + cargasSociales);
+                    costoMO = redondear(costoMO + redondear((costoConCS * cant) / rendimiento, 2), 2);
+                });
+                (apuModelo.equipos || []).forEach(e => {
+                    const eq = Data.getInsumoById('equipos', e.id);
+                    const costoDiario = eq ? calcularCostoDiarioCRF(eq) : 0;
+                    const tiempo = parsearNumeroLocal(e.tiempo) || 0;
+                    costoEq = redondear(costoEq + redondear((costoDiario * tiempo) / rendimiento, 2), 2);
+                });
+                (apuModelo.servicios || []).forEach(s => {
+                    if (s.modo === 'global') return;
+                    const serv = Data.getInsumoById('servicios', s.id);
+                    const precio = serv ? convertirAPesos(parsearNumeroLocal(serv.precio_base) || 0, serv.moneda) : 0;
+                    const cant = parsearNumeroLocal(s.cantidad) || 0;
+                    costoServ = redondear(costoServ + redondear(cant * precio, 2), 2);
+                });
+
+                const costoDirecto = redondear(costoMat + costoMO + costoEq + costoServ, 2);
+                const ci = redondear(costoDirecto * (ciTotalPorc / 100), 2);
+                const utilidad = redondear(costoDirecto * (utilidadPorc / 100), 2);
+                const precioFinal = redondear(costoDirecto + ci + utilidad, 2);
+
+                return { costoDirecto, precioFinal, ci, utilidad, desglose: { materiales: costoMat, manoObra: costoMO, equipos: costoEq, servicios: costoServ } };
+            }
+
+            function calcularPresupuesto(items, sinMateriales = false) {
+                const config = Data.getConfig();
+                const ivaPorc = (typeof config.iva === 'number') ? config.iva : 21;
+                let subtotalItems = 0;
+
+                const itemsCalculados = (items || []).map((item) => {
+                    const apu = Data.getAPUByCode(item.codigoAPU);
+                    const precioUnit = apu ? calcularCostoAPU(apu, sinMateriales).precioFinal : (parsearNumeroLocal(item.precio_fijo) || 0);
+                    const cantidad = parsearNumeroLocal(item.cantidad) || 0;
+                    const subtotalItem = redondear(precioUnit * cantidad, 2);
+                    subtotalItems = redondear(subtotalItems + subtotalItem, 2);
+                    return { ...item, descripcion: apu ? apu.descripcion : (item.descripcion || ''), unidad: apu ? apu.unidad : (item.unidad || ''), precioUnit, precio_fijo: precioUnit, subtotal: subtotalItem };
+                });
+
+                let mapaGlobales = new Map();
+                (items || []).forEach(item => {
+                    const apu = Data.getAPUByCode(item.codigoAPU);
+                    if (!apu || !apu.servicios) return;
+                    apu.servicios.forEach(s => {
+                        if (s.modo === 'global') {
+                            const actual = mapaGlobales.get(s.id) || 0;
+                            const nuevaQty = parsearNumeroLocal(s.cantidad) || 0;
+                            mapaGlobales.set(s.id, redondear(actual + nuevaQty, 6));
+                        }
+                    });
+                });
+
+                let totalGlobales = 0;
+                let detalleGlobales = [];
+                mapaGlobales.forEach((qty, id) => {
+                    const servDb = Data.getInsumoById('servicios', id);
+                    if (!servDb) return;
+                    const precio = convertirAPesos(servDb.precio_base || 0, servDb.moneda);
+                    const subtotalGlobal = redondear(qty * precio, 2);
+                    totalGlobales = redondear(totalGlobales + subtotalGlobal, 2);
+                    detalleGlobales.push({ nombre: servDb.nombre, cantidad: qty, precio, subtotal: subtotalGlobal });
+                });
+
+                const subtotalFinal = redondear(subtotalItems + totalGlobales, 2);
+                const iva = redondear(subtotalFinal * (ivaPorc / 100), 2);
+                const total = redondear(subtotalFinal + iva, 2);
+
+                return { items: itemsCalculados, subtotalItems, subtotal: subtotalFinal, iva, ivaPorc, total, totalGlobales, detalleGlobales };
+            }
+
+            function calcularPlazoEjecucion(items) {
+                let tiempoTotal = 0;
+                items.forEach(item => {
+                    const apu = Data.getAPUByCode(item.codigoAPU);
+                    if (apu && apu.rendimiento && apu.rendimiento > 0 && !apu.esSubcontrato) {
+                        tiempoTotal += (parsearNumeroLocal(item.cantidad) / apu.rendimiento);
+                    }
+                });
+                return Math.ceil(tiempoTotal); 
+            }
+
+            return { calcularCostoAPU, calcularPresupuesto, calcularPlazoEjecucion, calcularCostoDiarioCRF };
+        })(DataLayer);
+
+        // ============================================================
+        // 4. UI FUNCTIONS
+        // ============================================================
+        
+        // PATCH 1: Actualización Masiva Segura
+        function actualizarTodoElSistema() {
+    console.log("🔄 Iniciando actualización masiva de precios...");
+
+    const apus = DataLayer.getAPUs();
+
+    // 1. Recalcular TODOS los APUs guardados
+    apus.forEach(apu => {
+        const resultadoFull = DomainLogic.calcularCostoAPU(apu, false);
+        apu.precio_unitario = resultadoFull.precioFinal;
+    });
+
+    // 2. Actualizar presupuesto actual con modo sin materiales si aplica
+    const presupuesto = DataLayer.getPresupuestoActual();
+    const sinMat = !!(presupuesto && presupuesto.sin_materiales);
+
+    if (presupuesto && presupuesto.items && presupuesto.items.length > 0) {
+        presupuesto.items.forEach(item => {
+            const apuActualizado = DataLayer.getAPUByCode(item.codigoAPU);
+            if (!apuActualizado) return;
+
+            const precioVivo = DomainLogic.calcularCostoAPU(apuActualizado, sinMat).precioFinal;
+
+            item.precioUnit = precioVivo;
+            item.precio_fijo = precioVivo;
+        });
+
+        DataLayer.setPresupuestoItems(presupuesto.items);
+    } else {
+        guardarEnLocalStorage();
+    }
+
+    console.log("✅ Sistema actualizado.");
+
+    // 3. Refrescar vistas activas
+    try {
+        if (document.getElementById('presupuesto')?.classList.contains('active')) {
+            renderizarPresupuestoGuardado();
+        }
+
+        if (document.getElementById('base-datos')?.classList.contains('active')) {
+            const inputBusqueda = document.getElementById('search-apu');
+            if (inputBusqueda) renderAPUs(inputBusqueda.value);
+        }
+
+        if (document.getElementById('carrito')?.classList.contains('active')) {
+            actualizarVistaCarrito();
+        }
+    } catch (e) {
+        console.warn("⚠️ Refresco parcial:", e);
+    }
+
+    // 4. Indicador visual
+    const indicador = document.getElementById('cache-indicator');
+    if (indicador) {
+        indicador.textContent = "♻️ Precios Actualizados";
+        indicador.classList.add('show');
+        setTimeout(() => indicador.classList.remove('show'), 3000);
+    }
+}
+
+
+        // PATCH 2: Eliminar Insumo Seguro
+        function eliminarInsumoData(tipo, id) { 
+            if (confirm(`¿Eliminar insumo ID ${id}?`)) {
+                const ok = DataLayer.deleteInsumo(tipo, id);
+                if (ok) {
+                    mostrarEditor(tipo);
+                    actualizarTodoElSistema(); 
+                }
+            }
+        }
+
+        // PATCH D: UI Volquetes
+        function configurarVolquetesUI() {
+            const current = apuEnConstruccion.volquetes_config || {};
+            const area = prompt("1. Área a demoler (m²):", current.area_m2 || "0");
+            if (area === null) return;
+            const espesor = prompt("2. Espesor promedio (m) (Ej: 0.15 para 15cm):", current.espesor_m || "0.15");
+            if (espesor === null) return;
+            const esponjamiento = prompt("3. Factor Esponjamiento (1.0 = igual, 1.3 = +30% aire):", current.factor_esponjamiento || "1.3");
+            if (esponjamiento === null) return;
+            const capacidad = prompt("4. Capacidad del Volquete (m³) [3 o 6]:", current.capacidad_m3 || "6");
+            if (capacidad === null) return;
+            const nombreServicio = prompt("5. Nombre EXACTO del servicio en tu BD (Ej: 'Volquete 6m3'):", current.servicioNombre || "Volquete");
+            if (nombreServicio === null) return;
+
+            apuEnConstruccion.volquetes_config = {
+                area_m2: parsearNumeroLocal(area),
+                espesor_m: parsearNumeroLocal(espesor),
+                factor_esponjamiento: parsearNumeroLocal(esponjamiento),
+                capacidad_m3: parsearNumeroLocal(capacidad),
+                servicioNombre: nombreServicio
+            };
+            calcularAPU();
+            actualizarTablaServicios(); 
+            alert("✅ Configuración de volquetes aplicada.\nSi el servicio existe en DB, se habrá agregado/actualizado automáticamente.");
+        }
+
+        function guardarCabecera() {
+            DataLayer.setPresupuestoHeader({
+                cliente: document.getElementById('cliente').value,
+                obra: document.getElementById('obra').value,
+                fecha: document.getElementById('fecha').value,
+                numero: document.getElementById('presupuesto-num').value,
+                validez: parsearNumeroLocal(document.getElementById('validez').value)
+            });
+        }
+        function togglePresupuestoSinMateriales() {
+            const chk = document.getElementById('presupuesto-sin-materiales');
+            DataLayer.setPresupuestoHeader({ sin_materiales: chk.checked });
+            renderizarPresupuestoGuardado();
+        }
+
+        function actualizarCodigoPorCategoria() {
+            const prefijo = document.getElementById('apu-categoria-select').value;
+            const inputCodigo = document.getElementById('apu-codigo');
+            if (!prefijo) { inputCodigo.value = ''; return; }
+            const prefijoCorto = prefijo.substring(0, 3);
+            let maxNum = 0;
+            DataLayer.getAPUs().forEach(a => {
+                if (a.codigoAPU && a.codigoAPU.startsWith(prefijoCorto + '-')) {
+                    const partes = a.codigoAPU.split('-');
+                    if (partes.length === 2) {
+                        const num = parseInt(partes[1], 10);
+                        if (!isNaN(num) && num > maxNum) maxNum = num;
+                    }
+                }
+            });
+            inputCodigo.value = `${prefijoCorto}-${String(maxNum + 1).padStart(3, '0')}`;
+        }
+
+        function calcularAPU() {
+            const esSubcontrato = document.getElementById('apu-es-subcontrato').checked;
+            const calculoDiv = document.getElementById('calculo-detalle');
+            const rendimiento = parsearNumeroLocal(document.getElementById('apu-rendimiento').value) || 1; 
+            if (!esSubcontrato && rendimiento <= 0) { alert('El rendimiento debe ser mayor a 0.'); return; }
+
+            apuEnConstruccion.rendimiento = rendimiento;
+            apuEnConstruccion.esSubcontrato = esSubcontrato;
+            if (esSubcontrato) {
+                apuEnConstruccion.costoNeto = document.getElementById('apu-costo-neto').value;
+                apuEnConstruccion.markup = document.getElementById('apu-markup').value;
+            }
+            
+            const res = DomainLogic.calcularCostoAPU(apuEnConstruccion);
+            const config = DataLayer.getConfig();
+            const ciTotal = config.costos_indirectos_total !== undefined ? config.costos_indirectos_total : 16.5;
+
+            if (esSubcontrato) {
+                calculoDiv.innerHTML = `<div class="calculation-step"><strong>1. Costo Neto:</strong> $${res.costoDirecto.toLocaleString('es-AR', {minimumFractionDigits: 2})}</div><div class="calculation-step"><strong>2. Markup:</strong> $${res.utilidad.toLocaleString('es-AR', {minimumFractionDigits: 2})}</div><div class="calculation-step" style="background: #d4edda;"><strong>💲 FINAL: $${res.precioFinal.toLocaleString('es-AR', {minimumFractionDigits: 2})}</strong></div>`;
+            } else {
+                calculoDiv.innerHTML = `<div class="calculation-step"><strong>1. Materiales:</strong> $${res.desglose.materiales.toLocaleString('es-AR', {minimumFractionDigits: 2})}</div><div class="calculation-step"><strong>2. MO:</strong> $${res.desglose.manoObra.toLocaleString('es-AR', {minimumFractionDigits: 2})}</div><div class="calculation-step"><strong>3. Equipos:</strong> $${res.desglose.equipos.toLocaleString('es-AR', {minimumFractionDigits: 2})}</div><div class="calculation-step"><strong>4. Servicios:</strong> $${res.desglose.servicios.toLocaleString('es-AR', {minimumFractionDigits: 2})}</div><div class="calculation-step"><strong>5. Costo Directo:</strong> $${res.costoDirecto.toLocaleString('es-AR', {minimumFractionDigits: 2})}</div><div class="calculation-step"><strong>6. CI (${ciTotal.toFixed(1)}%):</strong> $${res.ci.toLocaleString('es-AR', {minimumFractionDigits: 2})}</div><div class="calculation-step"><strong>7. Utilidad (${config.utilidad}%):</strong> $${res.utilidad.toLocaleString('es-AR', {minimumFractionDigits: 2})}</div><div class="calculation-step" style="background: #d4edda;"><strong>💲 FINAL: $${res.precioFinal.toLocaleString('es-AR', {minimumFractionDigits: 2})}</strong></div>`;
+            }
+            apuEnConstruccion.precio_calculado = res.precioFinal;
+        }
+
+        function guardarAPU() {
+            const codigoManual = document.getElementById('apu-codigo').value;
+            const esSubcontrato = document.getElementById('apu-es-subcontrato').checked;
+            if (!codigoManual) { alert('⚠️ Falta el Código.'); return; }
+            if (!document.getElementById('apu-descripcion').value || apuEnConstruccion.precio_calculado === undefined) { alert('Calcula el APU primero.'); return; }
+            
+            const apuData = {
+                codigoAPU: codigoManual,
+                descripcion: document.getElementById('apu-descripcion').value,
+                unidad: document.getElementById('apu-unidad').value,
+                categoria: document.getElementById('apu-categoria-select').value || 'General',
+                rendimiento: esSubcontrato ? 1 : parsearNumeroLocal(document.getElementById('apu-rendimiento').value),
+                esSubcontrato,
+                costoNeto: esSubcontrato ? parsearNumeroLocal(document.getElementById('apu-costo-neto').value) : 0,
+                markup: esSubcontrato ? parsearNumeroLocal(document.getElementById('apu-markup').value) : 0,
+                precio_unitario: apuEnConstruccion.precio_calculado,
+                materiales: esSubcontrato ? [] : apuEnConstruccion.materiales,
+                mano_obra: esSubcontrato ? [] : apuEnConstruccion.mano_obra,
+                equipos: esSubcontrato ? [] : apuEnConstruccion.equipos,
+                servicios: esSubcontrato ? [] : apuEnConstruccion.servicios,
+                volquetes_config: apuEnConstruccion.volquetes_config 
+            };
+            const apuExistente = DataLayer.getAPUByCode(codigoManual);
+            if (apuExistente && windowCodigoAPUEditando !== codigoManual) {
+                if(!confirm(`⚠️ El código "${codigoManual}" ya existe. ¿Sobrescribir?`)) return;
+            }
+            DataLayer.saveAPU(apuData);
+            windowCodigoAPUEditando = null;
+            alert(`✅ APU Guardado: ${apuData.codigoAPU}`);
+            limpiarConstructor();
+        }
+
+        function limpiarConstructor() {
+            document.getElementById('apu-codigo').value = '';
+            document.getElementById('apu-categoria-select').value = '';
+            document.getElementById('apu-descripcion').value = '';
+            document.getElementById('apu-unidad').value = 'm2';
+            document.getElementById('apu-rendimiento').value = '';
+            document.getElementById('apu-es-subcontrato').checked = false;
+            document.getElementById('apu-costo-neto').value = '0';
+            document.getElementById('apu-markup').value = '15';
+            toggleSubcontratoView();
+            windowCodigoAPUEditando = null;
+            apuEnConstruccion.materiales = [];
+            apuEnConstruccion.mano_obra = [];
+            apuEnConstruccion.equipos = [];
+            apuEnConstruccion.servicios = [];
+            apuEnConstruccion.volquetes_config = null; 
+            apuEnConstruccion.precio_calculado = 0;
+            actualizarTablaMateriales(); atualizarTablaManoObra(); atualizarTablaEquipos(); actualizarTablaServicios();
+            document.getElementById('calculo-detalle').innerHTML = '<p>Agregá insumos y presioná "Calcular APU"</p>';
+            const btn = document.querySelector('#constructor .btn-warning');
+            if (btn) btn.textContent = '💾 Guardar APU';
+        }
+        function confirmarLimpiezaConstructor() { if (confirm('¿Limpiar todos los campos?')) limpiarConstructor(); }
+
+        function toggleSubcontratoView() {
+            const esSub = document.getElementById('apu-es-subcontrato').checked;
+            const insumosContainer = document.getElementById('insumos-container');
+            const rendimientoGroup = document.getElementById('apu-rendimiento').closest('.form-group');
+            const subcontratoFields = document.getElementById('subcontrato-fields');
+            if (esSub) { insumosContainer.classList.add('hidden'); rendimientoGroup.classList.add('hidden'); subcontratoFields.classList.remove('hidden');
+            } else { insumosContainer.classList.remove('hidden'); rendimientoGroup.classList.remove('hidden'); subcontratoFields.classList.add('hidden'); }
+        }
+
+        function mostrarSelector(tipo) {
+            const modal = document.getElementById('modal-selector');
+            const itemsList = document.getElementById('items-list');
+            document.getElementById('modal-title').textContent = `Seleccionar ${tipo}`;
+            document.getElementById('search-items').value = ''; 
+            window.itemSeleccionado = null; 
+            itemsList.innerHTML = '';
+            modalActual = `${tipo}-constructor`;
+            let datos = (tipo === 'kits') ? DataLayer.getInsumos('kits') : DataLayer.getInsumos(tipo);
+            if (tipo === 'apu') { datos = DataLayer.getAPUs(); modalActual = 'apu-presupuesto'; }
+            
+            if (!datos || datos.length === 0) {
+                itemsList.innerHTML = '<div style="padding:20px; text-align:center; color:#999;">No hay datos disponibles.</div>';
+            } else {
+                datos.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'item-option';
+                    let precioDisplay = 0;
+                    let desc = item.nombre || item.categoria;
+                    if (tipo === 'kits') {
+                        const idsEquipos = item.equipos || [];
+                        idsEquipos.forEach(idEquipo => { const eq = DataLayer.getInsumoById('equipos', idEquipo); if (eq) precioDisplay += DomainLogic.calcularCostoDiarioCRF(eq); });
+                        desc = item.nombre;
+                    } else if (tipo === 'equipos') { precioDisplay = DomainLogic.calcularCostoDiarioCRF(item);
+                    } else if (tipo === 'apu') { precioDisplay = DomainLogic.calcularCostoAPU(item, false).precioFinal; desc = `${item.codigoAPU} - ${item.descripcion}`;
+                    } else { precioDisplay = convertirAPesos(item.precio_base || 0, item.moneda); }
+                    div.innerHTML = `<strong>${desc}</strong><br><small>Precio Actual: $${precioDisplay.toLocaleString('es-AR', {minimumFractionDigits: 2})}</small>`;
+                    div.onclick = (e) => seleccionarItem(item, e);
+                    itemsList.appendChild(div);
+                });
+            }
+            modal.classList.remove('hidden'); modal.style.display = 'block';
+        }
+        const mostrarSelectorMateriales = () => mostrarSelector('materiales');
+        const mostrarSelectorManoObra = () => mostrarSelector('mano_obra');
+        const mostrarSelectorEquipos = () => mostrarSelector('equipos');
+        const mostrarSelectorServicios = () => mostrarSelector('servicios');
+        const mostrarSelectorKits = () => mostrarSelector('kits');
+        const agregarActividad = () => mostrarSelector('apu');
+
+        function seleccionarItem(item, event) {
+            window.itemSeleccionado = item;
+            document.querySelectorAll('.item-option').forEach(o => o.classList.remove('selected'));
+            event.target.closest('.item-option').classList.add('selected');
+        }
+
+        function confirmarSeleccion() {
+            if (!window.itemSeleccionado) { alert('Selecciona un item'); return; }
+            const item = window.itemSeleccionado;
+            switch (modalActual) {
+                case 'materiales-constructor': {
+                    const cantM = prompt('Cantidad:', '1'); if(cantM===null) break;
+                    const desp = prompt('Desperdicio %:', '5'); if(desp===null) break;
+                    apuEnConstruccion.materiales.push({ id: item.id, nombre: item.nombre, unidad: item.unidad, cantidad: parsearNumeroLocal(cantM), precio: convertirAPesos(item.precio_base, item.moneda), desperdicio: parsearNumeroLocal(desp) });
+                    actualizarTablaMateriales(); break;
+                }
+                case 'mano_obra-constructor': {
+                    const cantMO = prompt('Cantidad:', '1'); if(cantMO===null) break;
+                    apuEnConstruccion.mano_obra.push({ id: item.id, categoria: item.categoria, cantidad: parsearNumeroLocal(cantMO), costo_dia: convertirAPesos(item.precio_base, item.moneda) });
+                    atualizarTablaManoObra(); break;
+                }
+                case 'equipos-constructor': {
+                    const tiempo = prompt('Tiempo uso (días):', '0.5'); if(tiempo===null) break;
+                    apuEnConstruccion.equipos.push({ id: item.id, nombre: item.nombre, costo_dia: DomainLogic.calcularCostoDiarioCRF(item), tiempo: parsearNumeroLocal(tiempo) });
+                    atualizarTablaEquipos(); break;
+                }
+                case 'servicios-constructor': {
+                    const cantS = prompt('Cantidad:', '1'); if(cantS===null) break;
+                    const esGlobal = confirm("¿Es un costo GLOBAL (por obra)?\n\nAceptar: SÍ (Global)\nCancelar: NO (Unitario)");
+                    apuEnConstruccion.servicios.push({ id: item.id, nombre: item.nombre, unidad: item.unidad, cantidad: parsearNumeroLocal(cantS), precio: convertirAPesos(item.precio_base, item.moneda), modo: esGlobal ? 'global' : 'unitario' });
+                    actualizarTablaServicios(); break;
+                }
+                case 'kits-constructor': {
+                    const tiempoKit = prompt('Tiempo de uso del KIT (días):', '0.5'); if(tiempoKit===null) break;
+                    const idsEquipos = item.equipos || [];
+                    if (idsEquipos.length > 0) {
+                        idsEquipos.forEach(id => {
+                            const eq = DataLayer.getInsumoById('equipos', id);
+                            if (eq) { apuEnConstruccion.equipos.push({ id: eq.id, nombre: `[KIT ${item.nombre}] ${eq.nombre}`, costo_dia: DomainLogic.calcularCostoDiarioCRF(eq), tiempo: parsearNumeroLocal(tiempoKit) }); }
+                        });
+                        atualizarTablaEquipos();
+                    } else { alert('⚠️ Este Kit está vacío.'); }
+                    break;
+                }
+                case 'apu-presupuesto': { agregarAPUAPresupuesto(item); break; }
+            }
+            cerrarModal(); calcularAPU();
+        }
+
+        function actualizarTablaMateriales() { 
+            const tbody = document.getElementById('apu-materiales-body'); tbody.innerHTML = '';
+            apuEnConstruccion.materiales.forEach((ref, i) => {
+                const db = DataLayer.getInsumoById('materiales', ref.id);
+                const nombre = db ? db.nombre : (ref.nombre || '⚠️ NO EN DB');
+                const precio = db ? convertirAPesos(db.precio_base || 0, db.moneda) : 0;
+                const cant = parsearNumeroLocal(ref.cantidad) || 0;
+                const desp = parsearNumeroLocal(ref.desperdicio) || 0;
+                const sub = cant * precio * (1 + desp / 100);
+                tbody.innerHTML += `<tr ${!db?'class="broken-row"':''}><td>${nombre}</td><td>${ref.unidad||'un'}</td><td>${cant}</td><td>$${precio.toFixed(2)}</td><td>${desp}</td><td>$${sub.toFixed(2)}</td><td><button class="btn btn-danger" onclick="eliminarInsumo('materiales',${i})">🗑️</button></td></tr>`;
+            });
+        }
+        function atualizarTablaManoObra() {
+            const tbody = document.getElementById('apu-mano-obra-body'); tbody.innerHTML = '';
+            const cargasSociales = (DataLayer.getConfig().cargas_sociales || 0) / 100;
+            apuEnConstruccion.mano_obra.forEach((ref, i) => {
+                const db = DataLayer.getInsumoById('mano_obra', ref.id);
+                const categoria = db ? (db.categoria || ref.categoria) : (ref.categoria || '⚠️');
+                const costoDia = db ? convertirAPesos(db.precio_base || 0, db.moneda) : 0;
+                const cant = parsearNumeroLocal(ref.cantidad) || 0;
+                const sub = cant * costoDia * (1 + cargasSociales);
+                tbody.innerHTML += `<tr ${!db?'class="broken-row"':''}><td>${categoria}</td><td>-</td><td>${cant}</td><td>$${costoDia.toFixed(2)}</td><td>$${sub.toFixed(2)}</td><td><button class="btn btn-danger" onclick="eliminarInsumo('mano_obra',${i})">🗑️</button></td></tr>`;
+            });
+        }
+        function atualizarTablaEquipos() {
+            const tbody = document.getElementById('apu-equipos-body'); tbody.innerHTML = '';
+            apuEnConstruccion.equipos.forEach((ref, i) => {
+                const db = DataLayer.getInsumoById('equipos', ref.id);
+                const nombre = db ? db.nombre : (ref.nombre || '⚠️');
+                const costoDia = db ? DomainLogic.calcularCostoDiarioCRF(db) : 0;
+                const tiempo = parsearNumeroLocal(ref.tiempo) || 0;
+                const sub = costoDia * tiempo;
+                tbody.innerHTML += `<tr ${!db?'class="broken-row"':''}><td>${nombre}</td><td>Día</td><td>$${costoDia.toFixed(2)}</td><td>${tiempo}</td><td>$${sub.toFixed(2)}</td><td><button class="btn btn-danger" onclick="eliminarInsumo('equipos',${i})">🗑️</button></td></tr>`;
+            });
+        }
+        function atualizarTablaServicios() {
+            const tbody = document.getElementById('apu-servicios-body'); tbody.innerHTML = '';
+            apuEnConstruccion.servicios.forEach((ref, i) => {
+                const db = DataLayer.getInsumoById('servicios', ref.id);
+                const nombre = db ? db.nombre : (ref.nombre || '⚠️');
+                const precio = db ? convertirAPesos(db.precio_base || 0, db.moneda) : 0;
+                const cant = parsearNumeroLocal(ref.cantidad) || 0;
+                const sub = (ref.modo === 'global') ? 0 : (cant * precio);
+                const extra = ref.es_calculado ? ' <span style="font-size:0.8em;color:blue;">(Calc)</span>' : '';
+                tbody.innerHTML += `<tr ${!db?'class="broken-row"':''}><td>${nombre}${extra}</td><td>${ref.modo}</td><td>${ref.unidad||'un'}</td><td>${cant}</td><td>$${precio.toFixed(2)}</td><td>${ref.modo==='global'?'Global': '$'+sub.toFixed(2)}</td><td><button class="btn btn-danger" onclick="eliminarInsumo('servicios',${i})">🗑️</button></td></tr>`;
+            });
+        }
+
+        // ✅ FIX CRÍTICO (sin cambiar UI): alias para evitar ReferenceError por el typo actualizarTablaServicios vs atualizarTablaServicios
+        function actualizarTablaServicios() { return atualizarTablaServicios(); }
+
+        function eliminarInsumo(tipo, index) { if (confirm('¿Eliminar?')) { apuEnConstruccion[tipo].splice(index, 1); calcularAPU(); if (tipo==='materiales') actualizarTablaMateriales(); if(tipo==='mano_obra') atualizarTablaManoObra(); if(tipo==='equipos') atualizarTablaEquipos(); if(tipo==='servicios') actualizarTablaServicios(); } }
+
+        function agregarAPUAPresupuesto(apu) {
+            const cant = prompt('Cantidad:', '1');
+            const cantidadNum = parsearNumeroLocal(cant);
+            if (!cantidadNum || cantidadNum <= 0) return;
+            const res = DomainLogic.calcularCostoAPU(apu, false);
+            const presupuesto = DataLayer.getPresupuestoActual();
+            presupuesto.items.push({ codigoAPU: apu.codigoAPU, descripcion: apu.descripcion, unidad: apu.unidad, cantidad: cantidadNum, precio_fijo: res.precioFinal });
+            DataLayer.setPresupuestoItems(presupuesto.items);
+            renderizarPresupuestoGuardado();
+        }
+        function eliminarFila(btn) {
+            if (confirm('¿Borrar actividad?')) {
+                const tr = btn.closest('tr'); const filaIndex = tr.rowIndex - 1;
+                const presupuesto = DataLayer.getPresupuestoActual();
+                if (filaIndex > -1 && presupuesto.items[filaIndex]) { presupuesto.items.splice(filaIndex, 1); DataLayer.setPresupuestoItems(presupuesto.items); }
+                renderizarPresupuestoGuardado();
+            }
+        }
+        function renderizarPresupuestoGuardado() {
+            const tbody = document.getElementById('presupuesto-body'); tbody.innerHTML = '';
+            const presupuesto = DataLayer.getPresupuestoActual();
+            const res = DomainLogic.calcularPresupuesto(presupuesto.items || [], presupuesto.sin_materiales || false);
+            DataLayer.setPresupuestoItems(res.items);
+            res.items.forEach((item, index) => {
+                const row = tbody.insertRow();
+                row.innerHTML = `<td>${index + 1}</td><td><strong>${item.codigoAPU}</strong></td><td>${item.descripcion}</td><td>${item.unidad}</td><td><input type="number" value="${item.cantidad}" onchange="actualizarCantidadFila(this, ${index})" style="width:80px; text-align:center;"></td><td>$${item.precioUnit.toLocaleString('es-AR', {minimumFractionDigits: 2})}</td><td>$${item.subtotal.toLocaleString('es-AR', {minimumFractionDigits: 2})}</td><td><button class="btn btn-danger" onclick="eliminarFila(this)">🗑️</button></td>`;
+            });
+            document.getElementById('iva-porcentaje-display').textContent = res.ivaPorc;
+            document.getElementById('subtotal-items-display').textContent = `$${(res.subtotalItems || 0).toLocaleString('es-AR', {minimumFractionDigits: 2})}`;
+            document.getElementById('subtotal-display').textContent = `$${res.subtotal.toLocaleString('es-AR', {minimumFractionDigits: 2})}`;
+            document.getElementById('iva-display').textContent = `$${res.iva.toLocaleString('es-AR', {minimumFractionDigits: 2})}`;
+            document.getElementById('total-display').textContent = `$${res.total.toLocaleString('es-AR', {minimumFractionDigits: 2})}`;
+            const divGlobales = document.getElementById('globales-resumen');
+            if (res.totalGlobales > 0) {
+                divGlobales.classList.remove('hidden');
+                document.getElementById('globales-total-display').textContent = `$${res.totalGlobales.toLocaleString('es-AR', {minimumFractionDigits: 2})}`;
+                document.getElementById('globales-detalle-display').innerHTML = (res.detalleGlobales || []).map(d => `<div>- ${d.nombre}: ${d.cantidad} x $${d.precio.toFixed(2)} = <strong>$${d.subtotal.toFixed(2)}</strong></div>`).join('');
+            } else { divGlobales.classList.add('hidden'); }
+            const plazo = DomainLogic.calcularPlazoEjecucion(presupuesto.items || []);
+            document.getElementById('plazo-display').textContent = plazo > 0 ? `${plazo} días hábiles` : 'N/A';
+        }
+        function actualizarCantidadFila(input, index) {
+            const nuevaCant = parsearNumeroLocal(input.value);
+            if (!isFinite(nuevaCant) || nuevaCant < 0) return;
+            const presupuesto = DataLayer.getPresupuestoActual();
+            if (presupuesto.items[index]) { presupuesto.items[index].cantidad = nuevaCant; DataLayer.setPresupuestoItems(presupuesto.items); renderizarPresupuestoGuardado(); }
+        }
+        function mostrarPlazoCalculado() {
+            const items = DataLayer.getPresupuestoActual().items; const plazo = DomainLogic.calcularPlazoEjecucion(items);
+            alert(plazo > 0 ? `⏱️ Plazo total: ${plazo} días hábiles.` : 'No hay datos suficientes.');
+        }
+
+        function generarCarrito() {
+            const items = DataLayer.getPresupuestoActual().items;
+            let carrito_materiales = []; let carrito_servicios = [];
+            items.forEach(item => {
+                const cantPpto = item.cantidad || 0; const apu = DataLayer.getAPUByCode(item.codigoAPU); if (!apu) return;
+                (apu.materiales || []).forEach(m => {
+                    const matDb = DataLayer.getInsumoById('materiales', m.id); if (!matDb) return;
+                    const cantTotal = cantPpto * parsearNumeroLocal(m.cantidad) * (1 + parsearNumeroLocal(m.desperdicio)/100);
+                    const precioArs = convertirAPesos(matDb.precio_base, matDb.moneda);
+                    const existente = carrito_materiales.find(c => c.id === m.id);
+                    if (existente) { existente.cantidad_total += cantTotal; existente.subtotal = existente.cantidad_total * precioArs;
+                    } else { carrito_materiales.push({ id: matDb.id, nombre: matDb.nombre, unidad: matDb.unidad, cantidad_total: cantTotal, precio: precioArs, subtotal: cantTotal * precioArs, proveedor: matDb.proveedor, categoria: matDb.categoria }); }
+                });
+                (apu.servicios || []).forEach(s => {
+                    const servDb = DataLayer.getInsumoById('servicios', s.id); if (!servDb) return;
+                    let cantNecesaria = (s.modo === 'global') ? parsearNumeroLocal(s.cantidad) : cantPpto * parsearNumeroLocal(s.cantidad);
+                    const precioArs = convertirAPesos(servDb.precio_base, servDb.moneda);
+                    const existente = carrito_servicios.find(c => c.id === s.id);
+                    if (existente) { if (s.modo === 'global') { existente.cantidad_total = Math.max(existente.cantidad_total, cantNecesaria); } else { existente.cantidad_total += cantNecesaria; } existente.subtotal = existente.cantidad_total * precioArs;
+                    } else { carrito_servicios.push({ id: servDb.id, nombre: servDb.nombre, unidad: servDb.unidad, cantidad_total: cantNecesaria, precio: precioArs, subtotal: cantNecesaria * precioArs }); }
+                });
+            });
+            DataLayer.setCarrito(carrito_materiales, carrito_servicios); actualizarVistaCarrito();
+        }
+        function actualizarVistaCarrito() {
+            const materiales = DataLayer.getCarritoMateriales(); const servicios = DataLayer.getCarritoServicios();
+            const tbody = document.getElementById('carrito-body'); tbody.innerHTML = '';
+            let totalM = 0; materiales.forEach(m => { tbody.innerHTML += `<tr><td>${m.nombre}</td><td>${m.categoria||''}</td><td>${m.unidad}</td><td>${m.cantidad_total.toFixed(2)}</td><td>$${m.precio.toLocaleString()}</td><td>$${m.subtotal.toLocaleString()}</td><td>${m.proveedor||''}</td></tr>`; totalM += m.subtotal; });
+            document.getElementById('carrito-costo').textContent = `$${totalM.toLocaleString()}`; document.getElementById('carrito-items').textContent = materiales.length;
+            const tbodyS = document.getElementById('carrito-servicios-body'); tbodyS.innerHTML = '';
+            servicios.forEach(s => { tbodyS.innerHTML += `<tr><td>${s.nombre}</td><td>${s.cantidad_total.toFixed(2)}</td><td>${Math.ceil(s.cantidad_total)}</td><td>$${s.precio.toLocaleString()}</td><td>$${s.subtotal.toLocaleString()}</td></tr>`; });
+            document.getElementById('carrito-estado').textContent = materiales.length > 0 ? 'Generado' : 'Sin generar';
+        }
+
+        // PATCH 4: Exportación de listas actuales
+        function exportarInsumosExcel(tipo) {
+            const lista = DataLayer.getInsumos(tipo) || [];
+            if (lista.length === 0) { alert('No hay datos para exportar.'); return; }
+            const wb = XLSX.utils.book_new();
+            const header = ["Nombre", "Unidad", "Precio", "Moneda", "Categoria", "Vida_Util"];
+            const datos = [header];
+            lista.forEach(it => { datos.push([it.nombre ?? "", it.unidad ?? "un", it.precio_base ?? 0, it.moneda ?? "USD", it.categoria ?? "General", it.vida_util ?? 0]); });
+            const ws = XLSX.utils.aoa_to_sheet(datos);
+            XLSX.utils.book_append_sheet(wb, ws, tipo);
+            XLSX.writeFile(wb, `${tipo}_export.xlsx`);
+        }
+
+        function mostrarEditor(tipo) {
+            document.getElementById('editor-section').classList.remove('hidden'); const content = document.getElementById('editor-content');
+            if (tipo === 'apus') {
+                content.innerHTML = `<input type="text" id="search-apu" class="search-box" placeholder="Buscar APU..." onkeyup="renderAPUs(this.value)"><div id="lista-apus-editor"></div>`;
+                renderAPUs('');
+            } else if (tipo === 'materiales' || tipo === 'mano_obra' || tipo === 'equipos' || tipo === 'servicios') {
+                // PATCH 4 UI
+                content.innerHTML = `<button class="btn btn-success" onclick="abrirEditorInsumo('${tipo}')">➕ Nuevo</button> <button class="btn btn-warning" onclick="exportarInsumosExcel('${tipo}')">📤 Exportar Excel</button><div id="lista-${tipo}-editor" class="mt-10"></div>`;
+                renderInsumoTable(tipo, `lista-${tipo}-editor`);
+            } else if (tipo === 'kits') {
+                content.innerHTML = `<button class="btn btn-success" onclick="abrirEditorKit()">➕ Crear Nuevo Kit</button><div id="lista-kits-editor" class="mt-10"></div>`;
+                renderKits(); 
+            }
+        }
+        function renderAPUs(filtro) {
+            const lista = document.getElementById('lista-apus-editor'); const apus = DataLayer.getAPUs();
+            lista.innerHTML = '<table class="data-table"><caption>APUs Guardados</caption><thead><tr><th scope="col">Código</th><th scope="col">Descripción</th><th scope="col">Acciones</th></tr></thead><tbody>' + 
+            apus.filter(a => (a.codigoAPU && a.codigoAPU.toLowerCase().includes(filtro.toLowerCase())) || a.descripcion.toLowerCase().includes(filtro.toLowerCase()))
+            .map(a => `<tr><td>${a.codigoAPU}</td><td>${a.descripcion}</td><td><button class="btn btn-warning" onclick="cargarAPUParaEditar('${a.codigoAPU}')">✏️</button><button class="btn btn-danger" onclick="eliminarAPU('${a.codigoAPU}')">🗑️</button></td></tr>`).join('') + '</tbody></table>';
+        }
+        function eliminarAPU(codigoAPU) { if (confirm('¿Eliminar APU?')) { DataLayer.deleteAPU(codigoAPU); renderAPUs(''); } }
+        function cargarAPUParaEditar(codigoAPU) { 
+            const apu = DataLayer.getAPUByCode(codigoAPU); if (!apu) return;
+            limpiarConstructor(); windowCodigoAPUEditando = codigoAPU; 
+            document.getElementById('apu-codigo').value = apu.codigoAPU; document.getElementById('apu-categoria-select').value = apu.categoria || ''; document.getElementById('apu-descripcion').value = apu.descripcion; document.getElementById('apu-unidad').value = apu.unidad; document.getElementById('apu-rendimiento').value = apu.rendimiento;
+            if (apu.esSubcontrato) { document.getElementById('apu-es-subcontrato').checked = true; document.getElementById('apu-costo-neto').value = apu.costoNeto; document.getElementById('apu-markup').value = apu.markup; } else {
+                const insumoMap = { materiales: 'materiales', mano_obra: 'mano_obra', equipos: 'equipos', servicios: 'servicios' };
+                ['materiales', 'mano_obra', 'equipos', 'servicios'].forEach(tipo => {
+                    apuEnConstruccion[tipo] = (apu[tipo] || []).map(item => {
+                        const insumoBase = DataLayer.getInsumoById(insumoMap[tipo], item.id);
+                        if (insumoBase) { 
+                            if (tipo === 'materiales' || tipo === 'servicios') item.precio = convertirAPesos(insumoBase.precio_base, insumoBase.moneda);
+                            else if (tipo === 'mano_obra') item.costo_dia = convertirAPesos(insumoBase.precio_base, insumoBase.moneda);
+                            else if (tipo === 'equipos') item.costo_dia = DomainLogic.calcularCostoDiarioCRF(insumoBase);
+                        }
+                        return item;
+                    });
+                });
+                apuEnConstruccion.volquetes_config = apu.volquetes_config || null;
+            }
+            toggleSubcontratoView(); actualizarTablaMateriales(); atualizarTablaManoObra(); atualizarTablaEquipos(); actualizarTablaServicios();
+            const btn = document.querySelector('#constructor .btn-warning'); if (btn) btn.textContent = '💾 Actualizar APU';
+            showTab('constructor'); calcularAPU(); 
+        }
+
+        function abrirEditorInsumo(tipo, id = null) { 
+            const insumo = id ? DataLayer.getInsumoById(tipo, id) : {};
+            if (id && !insumo) { alert('Error: insumo no encontrado.'); return; }
+            document.getElementById('modal-insumo-title').textContent = id ? `Editar ${tipo}` : `Nuevo ${tipo}`;
+            document.getElementById('insumo-id').value = insumo.id || ''; document.getElementById('insumo-tipo').value = tipo; document.getElementById('insumo-nombre').value = insumo.nombre || ''; document.getElementById('insumo-precio').value = insumo.precio_base || 0; document.getElementById('insumo-moneda').value = insumo.moneda || 'USD'; document.getElementById('insumo-unidad').value = insumo.unidad || 'un'; document.getElementById('insumo-categoria').value = insumo.categoria || '';
+            const camposEquipo = document.getElementById('insumo-campos-equipo');
+            if (tipo === 'equipos') { camposEquipo.classList.remove('hidden'); document.getElementById('insumo-vida-util').value = insumo.vida_util || 5; } else { camposEquipo.classList.add('hidden'); }
+            const modal = document.getElementById('modal-insumo-editor'); modal.classList.remove('hidden'); modal.style.display = 'block'; 
+        }
+
+        function guardarInsumo() {
+            const tipo = document.getElementById('insumo-tipo').value; const id = parsearNumeroLocal(document.getElementById('insumo-id').value); const nombre = document.getElementById('insumo-nombre').value.trim(); const precioBase = parsearNumeroLocal(document.getElementById('insumo-precio').value); const moneda = document.getElementById('insumo-moneda').value; const unidad = document.getElementById('insumo-unidad').value; const categoria = document.getElementById('insumo-categoria').value;
+            if (!nombre) { alert('Nombre obligatorio.'); return; }
+            const insumo = { id: id || null, nombre, precio_base: precioBase, moneda, unidad, categoria };
+            if (tipo === 'equipos') { insumo.vida_util = parsearNumeroLocal(document.getElementById('insumo-vida-util').value); }
+            DataLayer.upsertInsumo(tipo, insumo);
+            cerrarModal(); mostrarEditor(tipo); actualizarTodoElSistema();
+        }
+
+        function renderInsumoTable(tipo, elementId) {
+            const lista = document.getElementById(elementId); const data = DataLayer.getInsumos(tipo);
+            lista.innerHTML = `<table class="data-table"><caption>Lista: ${tipo}</caption><thead><tr><th scope="col">Nombre</th><th scope="col">Precio Base</th><th scope="col">Acciones</th></tr></thead><tbody>` + data.map(m => `<tr><td>${m.nombre}</td><td>${m.precio_base} ${m.moneda}</td><td><button class="btn btn-warning" onclick="abrirEditorInsumo('${tipo}', ${m.id})">✏️</button><button class="btn btn-danger" onclick="eliminarInsumoData('${tipo}', ${m.id})">🗑️</button></td></tr>`).join('') + '</tbody></table>';
+        }
+
+        function abrirEditorKit(id = null) {
+            const modal = document.getElementById('modal-kit-editor'); const idInput = document.getElementById('kit-id'); const listaEquiposDiv = document.getElementById('kit-lista-equipos');
+            listaEquiposDiv.innerHTML = ''; let kit = { nombre: '', equipos: [] }; 
+            if (id) { kit = DataLayer.getInsumoById('kits', id) || kit; idInput.value = id; } else { idInput.value = ''; }
+            document.getElementById('kit-nombre').value = kit.nombre;
+            DataLayer.getInsumos('equipos').forEach(equipo => {
+                const isChecked = (kit.equipos || []).includes(equipo.id);
+                listaEquiposDiv.innerHTML += `<div style="padding:5px;"><label><input type="checkbox" class="kit-equipo-checkbox" value="${equipo.id}" ${isChecked?'checked':''}> ${equipo.nombre}</label></div>`;
+            });
+            modal.classList.remove('hidden'); modal.style.display = 'block'; 
+        }
+        function guardarKit() {
+            const id = document.getElementById('kit-id').value; const nombre = document.getElementById('kit-nombre').value;
+            if (!nombre) { alert('Nombre obligatorio.'); return; }
+            const equiposSeleccionados = []; document.querySelectorAll('.kit-equipo-checkbox:checked').forEach(c => equiposSeleccionados.push(parseInt(c.value)));
+            DataLayer.upsertInsumo('kits', { id: parsearNumeroLocal(id) || null, nombre, equipos: equiposSeleccionados });
+            cerrarModal(); renderKits(); 
+        }
+        function renderKits() {
+            const lista = document.getElementById('lista-kits-editor'); if(!lista) return;
+            const kits = DataLayer.getInsumos('kits');
+            lista.innerHTML = '<table class="data-table"><caption>Kits</caption><thead><tr><th scope="col">Kit</th><th scope="col">Equipos</th><th scope="col">Acciones</th></tr></thead><tbody>' + kits.map(kit => `<tr><td>${kit.nombre}</td><td>${kit.equipos.length}</td><td><button class="btn btn-warning" onclick="abrirEditorKit(${kit.id})">✏️</button><button class="btn btn-danger" onclick="eliminarKit(${kit.id})">🗑️</button></td></tr>`).join('') + '</tbody></table>';
+        }
+        function eliminarKit(id) { if (confirm('¿Eliminar Kit?')) { DataLayer.deleteInsumo('kits', id); renderKits(); } }
+
+        function exportarDatos() {
+            const dataStr = JSON.stringify(DataLayer.getExportPayload(), null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = `Backup_APU_v6.1.json`; a.click();
+        }
+        function importarBackupJSON(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const json = JSON.parse(e.target.result); if (!json.materiales || !json.configuracion) throw new Error('Formato incorrecto.');
+                    if(!confirm('⚠️ SOBRESCRIBIR TODO?')) { event.target.value = ''; return; }
+                    Object.assign(sistemaData, json); guardarEnLocalStorage(); alert('✅ Restaurado. Recargando...'); location.reload();
+                } catch (err) { alert('❌ Error: ' + err.message); }
+            }; reader.readAsText(file);
+        }
+
+        function importarMaterialesExcel(e) { procesarExcel(e, 'materiales'); }
+        function importarManoObraExcel(e) { procesarExcel(e, 'mano_obra'); }
+        function importarEquiposExcel(e) { procesarExcel(e, 'equipos'); }
+        function importarServiciosExcel(e) { procesarExcel(e, 'servicios'); }
+
+        // PATCH 3: Importación con confirmación
+        function procesarExcel(event, tipo) {
+            const file = event.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result); const workbook = XLSX.read(data, { type: 'array' }); const sheet = workbook.Sheets[workbook.SheetNames[0]]; const rows = XLSX.utils.sheet_to_json(sheet);
+                    const listaActual = DataLayer.getInsumos(tipo) || []; const index = new Map();
+                    for (const item of listaActual) { const key = makeInsumoKey(item.nombre, item.unidad, item.categoria); if (!index.has(key)) index.set(key, item); }
+                    let actualizados = 0; let nuevos = 0; let omitidos = 0;
+                    for (const row of rows) {
+                        const nombreExcel = row.Nombre ?? row.nombre; if (!nombreExcel || String(nombreExcel).trim() === '') { omitidos++; continue; }
+                        const unidadExcel = row.Unidad ?? row.unidad ?? 'un'; const categoriaExcel = row.Categoria ?? row.categoria ?? 'General';
+                        const keyFila = makeInsumoKey(nombreExcel, unidadExcel, categoriaExcel);
+                        const existente = index.get(keyFila) || null;
+                        const insumoGuardar = { id: existente ? existente.id : null, nombre: String(nombreExcel).trim(), unidad: String(unidadExcel).trim(), categoria: String(categoriaExcel).trim(), precio_base: parsearNumeroLocal(row.Precio ?? row.precio ?? 0), moneda: row.Moneda ?? row.moneda ?? (existente ? existente.moneda : (tipo === 'servicios' ? 'ARS' : 'USD')), vida_util: parsearNumeroLocal(row.Vida_Util ?? row.vida_util ?? (existente ? existente.vida_util : 0)) };
+                        const guardado = DataLayer.upsertInsumo(tipo, insumoGuardar); index.set(keyFila, guardado);
+                        if (existente) actualizados++; else nuevos++;
+                    }
+                    alert(`✅ Importación (${tipo}):\n- Actualizados: ${actualizados}\n- Nuevos: ${nuevos}\n- Omitidos: ${omitidos}`);
+                    event.target.value = ''; mostrarEditor(tipo);
+                    const doRecalc = confirm("✅ Importación OK.\n\n¿Querés recalcular todo el sistema ahora? (APUs + Presupuesto)");
+                    if (doRecalc) actualizarTodoElSistema();
+                } catch (err) { console.error(err); alert('❌ Error al procesar Excel.'); }
+            }; reader.readAsArrayBuffer(file);
+        }
+
+        function exportarPresupuestoExcel() {
+            const p = DataLayer.getPresupuestoActual();
+            const res = DomainLogic.calcularPresupuesto(p.items || [], p.sin_materiales || false);
+            const wb = XLSX.utils.book_new();
+            const datos = [["PRESUPUESTO", "", "", "", "", "", ""], ["Cliente:", p.cliente, "", "Obra:", p.obra, "", ""], ["Fecha:", p.fecha, "", "Nro:", p.numero, "", ""], [], ["Item", "Código", "Descripción", "Unidad", "Cantidad", "Precio Unit.", "Subtotal"]];
+            res.items.forEach((item, i) => datos.push([i+1, item.codigoAPU, item.descripcion, item.unidad, item.cantidad, item.precioUnit, item.subtotal]));
+            datos.push([], ["", "", "", "", "", "TOTAL:", res.total]);
+            const ws = XLSX.utils.aoa_to_sheet(datos); XLSX.utils.book_append_sheet(wb, ws, "Presupuesto"); XLSX.writeFile(wb, "Presupuesto.xlsx");
+        }
+        function descargarPlantillaExcel() { const wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet([["Nombre", "Unidad", "Precio", "Moneda", "Categoria"], ["Ejemplo", "un", 100, "USD", "General"]]); XLSX.utils.book_append_sheet(wb, ws, "Plantilla"); XLSX.writeFile(wb, "Plantilla.xlsx"); }
+        function exportarPresupuestoPDF() { window.print(); }
+        function imprimirPresupuesto() { window.print(); }
+        function exportarCarrito() {
+            generarCarrito(); const mat = DataLayer.getCarritoMateriales(); if (mat.length === 0) { alert("Carrito vacío."); return; }
+            const wb = XLSX.utils.book_new(); const datos = [["Material", "Cantidad", "Precio", "Subtotal", "Proveedor"]]; mat.forEach(m => datos.push([m.nombre, m.cantidad_total, m.precio, m.subtotal, m.proveedor]));
+            const ws = XLSX.utils.aoa_to_sheet(datos); XLSX.utils.book_append_sheet(wb, ws, "Compras"); XLSX.writeFile(wb, "Lista_Materiales.xlsx");
+        }
+
+        function guardarConfiguracion() {
+            const inputs = document.querySelectorAll('[id^="config-"]'); const patch = {};
+            inputs.forEach(inp => { const id = inp.id; let key = id.replace('config-', '').replace(/-/g, '_'); if (key !== 'gastos_generales' && key !== 'total_ci_display') { const newValue = (key === 'moneda_base') ? inp.value : parseFloat(inp.value); if (key === 'moneda_base' || !isNaN(newValue)) { patch[key] = newValue; } } });
+            const currentConfig = DataLayer.getConfig(); const merged = { ...currentConfig, ...patch };
+            const totalCI = (merged.administracion || 0) + (merged.supervision || 0) + (merged.seguros || 0) + (merged.impuestos_municipales || 0) + (merged.gastos_financieros || 0) + (merged.imprevistos || 0);
+            patch.costos_indirectos_total = parseFloat(totalCI.toFixed(2));
+            DataLayer.updateConfig(patch);
+            const inputDisplay = document.getElementById('config-gastos-generales'); const labelDisplay = document.getElementById('total-ci-display');
+            if (inputDisplay) inputDisplay.value = patch.costos_indirectos_total; if (labelDisplay) labelDisplay.textContent = patch.costos_indirectos_total;
+            actualizarTodoElSistema(); 
+        }
+
+        function resetearConfiguracion() { if(confirm('¿Volver a valores por defecto?')) { DataLayer.updateConfig({ cargas_sociales: 5, administracion: 5, supervision: 3, seguros: 2, impuestos_municipales: 1.5, gastos_financieros: 2, imprevistos: 3, costos_indirectos_total: 16.5, utilidad: 20, iva: 21, interes_mensual: 3, valor_residual: 10, gastos_operativos: 5, dias_uso_mes: 10, tipo_cambio_usd: 1000 }); location.reload(); } }
+        function resetearAValoresPorDefecto() { if (confirm('⚠️ ¿BORRAR TODO (Insumos, APUs, Presupuesto)?')) { localStorage.removeItem(STORAGE_KEY); location.reload(); } }
+        function cerrarModal() { document.getElementById('search-items').value = ''; window.itemSeleccionado = null; document.querySelectorAll('.modal').forEach(m => { m.style.display = 'none'; m.classList.add('hidden'); }); }
+        function filtrerItems() { const txt = document.getElementById('search-items').value.toLowerCase(); document.querySelectorAll('.item-option').forEach(opt => opt.style.display = opt.textContent.toLowerCase().includes(txt) ? 'block' : 'none'); }
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-hidden', 'true'); t.setAttribute('tabindex', '-1'); });
+            document.querySelectorAll('.nav-tabs button').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+            const tab = document.getElementById(tabId); const btn = document.getElementById(`tab-${tabId}-btn`);
+            if (tab) { tab.classList.add('active'); tab.setAttribute('aria-hidden', 'false'); tab.setAttribute('tabindex', '0'); }
+            if (btn) { btn.classList.add('active'); btn.setAttribute('aria-selected', 'true'); }
+            if(tabId === 'presupuesto') renderizarPresupuestoGuardado();
+            if(tabId === 'constructor') { if (apuEnConstruccion.materiales.length > 0 || apuEnConstruccion.mano_obra.length > 0 || apuEnConstruccion.equipos.length > 0 || apuEnConstruccion.servicios.length > 0 || document.getElementById('apu-es-subcontrato').checked) { calcularAPU(); } }
+        }
+
+        // ============================================================
+        // INICIALIZACIÓN
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            toggleSubcontratoView(); 
+            const p = DataLayer.getPresupuestoActual();
+            const config = DataLayer.getConfig();
+            document.getElementById('cliente').value = p.cliente || ''; document.getElementById('obra').value = p.obra || ''; document.getElementById('presupuesto-num').value = p.numero || ''; document.getElementById('validez').value = p.validez || 30; document.getElementById('fecha').value = p.fecha || new Date().toISOString().split('T')[0];
+            const mapIdToKey = { 'config-cargas-sociales': 'cargas_sociales', 'config-utilidad': 'utilidad', 'config-iva': 'iva', 'config-tipo-cambio-usd': 'tipo_cambio_usd', 'config-moneda-base': 'moneda_base', 'config-administracion': 'administracion', 'config-supervision': 'supervision', 'config-seguros': 'seguros', 'config-impuestos-municipales': 'impuestos_municipales', 'config-gastos-financieros': 'gastos_financieros', 'config-imprevistos': 'imprevistos', 'config-interes-mensual': 'interes_mensual', 'config-valor-residual': 'valor_residual', 'config-gastos-operativos': 'gastos_operativos', 'config-dias-uso-mes': 'dias_uso_mes' };
+            Object.keys(mapIdToKey).forEach(id => { const key = mapIdToKey[id]; const el = document.getElementById(id); if (el && config.hasOwnProperty(key)) el.value = config[key]; });
+            const totalCiCalculado = (config.costos_indirectos_total !== undefined) ? config.costos_indirectos_total : ((config.administracion||0) + (config.supervision||0) + (config.seguros||0) + (config.impuestos_municipales||0) + (config.gastos_financieros||0) + (config.imprevistos||0));
+            document.getElementById('config-gastos-generales').value = totalCiCalculado.toFixed(1); document.getElementById('total-ci-display').textContent = totalCiCalculado.toFixed(1);
+            document.getElementById('presupuesto-sin-materiales').checked = p.sin_materiales || false;
+            renderizarPresupuestoGuardado();
+        });
+
+        window.addEventListener('beforeunload', (e) => {
+            const state = DataLayer.getState();
+            if (state && ((state.materiales||[]).length > 20)) {
+                e.preventDefault(); e.returnValue = '💾 Recordá exportar un backup JSON.';
+            }
+        });
+    </script>
+</body>
+</html>
